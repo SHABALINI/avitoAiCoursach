@@ -7,8 +7,10 @@ namespace App\Controller;
 use App\Entity\InventoryItem;
 use App\Entity\User;
 use App\Enum\InventoryStatus;
+use App\Service\MarketGeneratorService;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
@@ -66,8 +68,10 @@ final class InventoryController extends AbstractController
         EntityManagerInterface $em,
         #[CurrentUser] User $user,
     ): Response {
+        $perPage = 21;
         $sort = $request->query->getString('sort', 'date');
         $dir = strtolower($request->query->getString('dir', 'desc'));
+        $page = max(1, $request->query->getInt('page', 1));
 
         if (!in_array($sort, ['date', 'price', 'profit'], true)) {
             $sort = 'date';
@@ -76,8 +80,29 @@ final class InventoryController extends AbstractController
             $dir = 'desc';
         }
 
-        $orderDir = strtoupper($dir);
+        // 1. Общая статистика по всем проданным товарам
+        $summary = $em->createQueryBuilder()
+            ->select(
+                'COUNT(i.id) AS dealsCount',
+                'COALESCE(SUM(i.boughtPrice), 0) AS totalSpent',
+                'COALESCE(SUM(i.soldPrice), 0) AS totalRevenue',
+            )
+            ->from(InventoryItem::class, 'i')
+            ->where('i.user = :user')
+            ->andWhere('i.status = :status')
+            ->setParameter('user', $user)
+            ->setParameter('status', InventoryStatus::SOLD)
+            ->getQuery()
+            ->getSingleResult();
 
+        $dealsCount = (int) $summary['dealsCount'];
+        $totalSpent = (float) $summary['totalSpent'];
+        $totalRevenue = (float) $summary['totalRevenue'];
+        $totalPages = max(1, (int) ceil($dealsCount / $perPage));
+        $page = min($page, $totalPages);
+
+        // 2. Только 20 товаров для текущей страницы
+        $orderDir = strtoupper($dir);
         $qb = $em->createQueryBuilder()
             ->select('i', 't')
             ->from(InventoryItem::class, 'i')
@@ -85,7 +110,9 @@ final class InventoryController extends AbstractController
             ->where('i.user = :user')
             ->andWhere('i.status = :status')
             ->setParameter('user', $user)
-            ->setParameter('status', InventoryStatus::SOLD);
+            ->setParameter('status', InventoryStatus::SOLD)
+            ->setFirstResult(($page - 1) * $perPage)
+            ->setMaxResults($perPage);
 
         if ($sort === 'price') {
             $qb->orderBy('i.soldPrice', $orderDir)->addOrderBy('i.id', $orderDir);
@@ -100,21 +127,16 @@ final class InventoryController extends AbstractController
         /** @var list<InventoryItem> $items */
         $items = $qb->getQuery()->getResult();
 
-        $totalSpent = 0.0;
-        $totalRevenue = 0.0;
-        foreach ($items as $inv) {
-            $totalSpent += $inv->getBoughtPriceFloat();
-            $totalRevenue += (float) ($inv->getSoldPrice() ?? 0);
-        }
-
         return $this->render('inventory/history.html.twig', [
             'items' => $items,
-            'dealsCount' => count($items),
+            'dealsCount' => $dealsCount,
             'totalSpent' => $totalSpent,
             'totalRevenue' => $totalRevenue,
             'totalProfit' => $totalRevenue - $totalSpent,
             'currentSort' => $sort,
             'currentDir' => $dir,
+            'currentPage' => $page,
+            'totalPages' => $totalPages,
         ]);
     }
 
@@ -136,6 +158,123 @@ final class InventoryController extends AbstractController
         return $this->render('inventory/sell.html.twig', [
             'item' => $item,
             'messages' => $item->getMessages(),
+        ]);
+    }
+
+    #[Route('/api/inventory/{id}/start-sell', name: 'api_inventory_start_sell', requirements: ['id' => '\d+'], methods: ['POST'])]
+    public function startSell(
+        InventoryItem $item,
+        MarketGeneratorService $marketGenerator,
+        #[CurrentUser] User $user,
+    ): JsonResponse {
+        if ($item->getUser()->getId() !== $user->getId()) {
+            return $this->json(['ok' => false, 'error' => 'Это не ваш товар.'], Response::HTTP_FORBIDDEN);
+        }
+
+        if ($item->getStatus() !== InventoryStatus::IN_STOCK) {
+            return $this->json(['ok' => false, 'error' => 'Товар уже в продаже или продан.'], Response::HTTP_CONFLICT);
+        }
+
+        // TODO: проверьте название метода в MarketGeneratorService
+        $marketGenerator->startSelling($item);
+
+        return $this->json([
+            'ok' => true,
+            'redirectUrl' => $this->generateUrl('app_inventory_sell', ['id' => $item->getId()]),
+        ]);
+    }
+
+    #[Route('/api/inventory/{id}/accept-sell', name: 'api_inventory_accept_sell', requirements: ['id' => '\d+'], methods: ['POST'])]
+    public function acceptSell(
+        InventoryItem $item,
+        EntityManagerInterface $em,
+        #[CurrentUser] User $user,
+    ): JsonResponse {
+        if ($item->getUser()->getId() !== $user->getId()) {
+            return $this->json(['ok' => false, 'error' => 'Это не ваш товар.'], Response::HTTP_FORBIDDEN);
+        }
+
+        if ($item->getStatus() !== InventoryStatus::SELLING) {
+            return $this->json(['ok' => false, 'error' => 'Этот товар сейчас не на продаже.'], Response::HTTP_CONFLICT);
+        }
+
+        $finalPrice = (float) ($item->getBuyerCurrentOffer() ?? 0);
+        if ($finalPrice <= 0.0) {
+            return $this->json(['ok' => false, 'error' => 'Некорректная цена сделки.'], Response::HTTP_BAD_REQUEST);
+        }
+
+        $em->wrapInTransaction(function () use ($em, $item, $user, $finalPrice): void {
+            $item->setSoldPrice($finalPrice);
+            $item->setStatus(InventoryStatus::SOLD);
+
+            if (method_exists($item, 'setSoldAt')) {
+                $item->setSoldAt(new \DateTimeImmutable());
+            }
+
+            // TODO: если в User баланс хранится строкой или есть addBalance(), поправьте эту строку
+            $user->setBalance((float) $user->getBalance() + $finalPrice);
+            $em->flush();
+        });
+
+        return $this->json([
+            'ok' => true,
+            'redirectUrl' => $this->generateUrl('app_history'),
+        ]);
+    }
+
+    #[Route('/api/inventory/{id}/reject-sell', name: 'api_inventory_reject_sell', requirements: ['id' => '\d+'], methods: ['POST'])]
+    public function rejectSell(
+        InventoryItem $item,
+        EntityManagerInterface $em,
+        #[CurrentUser] User $user,
+    ): JsonResponse {
+        if ($item->getUser()->getId() !== $user->getId()) {
+            return $this->json(['ok' => false, 'error' => 'Это не ваш товар.'], Response::HTTP_FORBIDDEN);
+        }
+
+        if ($item->getStatus() !== InventoryStatus::SELLING) {
+            return $this->json(['ok' => false, 'error' => 'Этот товар сейчас не на продаже.'], Response::HTTP_CONFLICT);
+        }
+
+        $item->setStatus(InventoryStatus::IN_STOCK);
+        $em->flush();
+
+        return $this->json([
+            'ok' => true,
+            'redirectUrl' => $this->generateUrl('app_inventory'),
+        ]);
+    }
+
+    #[Route('/api/inventory/{id}/message', name: 'api_inventory_message', requirements: ['id' => '\d+'], methods: ['POST'])]
+    public function sendSellMessage(
+        InventoryItem $item,
+        Request $request,
+        EntityManagerInterface $em,
+        // TODO: внедрите ваш сервис переговоров, например: NegotiationService $negotiationService
+        #[CurrentUser] User $user,
+    ): JsonResponse {
+        if ($item->getUser()->getId() !== $user->getId()) {
+            return $this->json(['ok' => false, 'error' => 'Это не ваш товар.'], Response::HTTP_FORBIDDEN);
+        }
+
+        if ($item->getStatus() !== InventoryStatus::SELLING) {
+            return $this->json(['ok' => false, 'error' => 'Этот товар сейчас не на продаже.'], Response::HTTP_CONFLICT);
+        }
+
+        $data = json_decode($request->getContent(), true);
+        $text = trim((string) ($data['message'] ?? $data['text'] ?? ''));
+
+        if ($text === '') {
+            return $this->json(['ok' => false, 'error' => 'Введите текст сообщения.'], Response::HTTP_BAD_REQUEST);
+        }
+
+        // TODO: замените на реальный вызов вашего сервиса переговоров (DeepSeek)
+        $em->flush();
+
+        return $this->json([
+            'ok' => true,
+            'reply' => '...',
+            'currentOffer' => $item->getBuyerCurrentOffer(),
         ]);
     }
 }

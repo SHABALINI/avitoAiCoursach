@@ -58,6 +58,34 @@
         <div><a href="{{ path('app_inventory') }}" class="btn btn-primary">Перейти на склад</a></div>
     </div>
 {% else %}
+    {% if totalPages > 1 %}
+        <nav class="pagination" aria-label="Пагинация истории продаж">
+            {% if currentPage > 1 %}
+                <a class="page-link"
+                   href="{{ path('app_history', {sort: currentSort, dir: currentDir, page: currentPage - 1}) }}">
+                    ← Назад
+                </a>
+            {% else %}
+                <span class="page-link is-disabled">← Назад</span>
+            {% endif %}
+
+            {% for p in max(1, currentPage - 2)..min(totalPages, currentPage + 2) %}
+                <a class="page-link {{ p == currentPage ? 'is-active' : '' }}"
+                   href="{{ path('app_history', {sort: currentSort, dir: currentDir, page: p}) }}">
+                    {{ p }}
+                </a>
+            {% endfor %}
+
+            {% if currentPage < totalPages %}
+                <a class="page-link"
+                   href="{{ path('app_history', {sort: currentSort, dir: currentDir, page: currentPage + 1}) }}">
+                    Вперёд →
+                </a>
+            {% else %}
+                <span class="page-link is-disabled">Вперёд →</span>
+            {% endif %}
+        </nav>
+    {% endif %}
     <div class="grid">
         {% for inv in items %}
             {% set item = inv.itemTemplate %}
