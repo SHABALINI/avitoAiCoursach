@@ -38,7 +38,7 @@ final class MarketGeneratorService
 
     public function __construct(
         private readonly EntityManagerInterface $em,
-        private readonly int $marketRefreshCooldownSeconds = 300,
+        private readonly int $marketRefreshCooldownSeconds = 2,
     ) {
     }
 
@@ -90,38 +90,30 @@ final class MarketGeneratorService
         $createdLots = [];
 
         $this->em->wrapInTransaction(function () use ($user, $archetypes, $byTier, &$createdLots): void {
-            // 1. Запоминаем мини-игру предыдущего бесплатного лота (даже если он уже был забран)
-            $previousFreeGame = null;
-            $lastFreeLot = $this->em->getRepository(MarketLot::class)->findOneBy(
-                ['user' => $user],
-                ['createdAt' => 'DESC', 'id' => 'DESC'],
-            );
+            // 1. Берём ровно последний бесплатный лот пользователя с назначенной мини-игрой
+            $lastFreeLot = $this->em->createQueryBuilder()
+                ->select('ml')
+                ->from(MarketLot::class, 'ml')
+                ->where('ml.user = :user')
+                ->andWhere('ml.freeMiniGame IS NOT NULL')
+                ->setParameter('user', $user)
+                ->orderBy('ml.id', 'DESC')
+                ->setMaxResults(1)
+                ->getQuery()
+                ->getOneOrNullResult();
 
+            $previousFreeGame = $lastFreeLot instanceof MarketLot
+                ? $lastFreeLot->getFreeMiniGame()
+                : null;
+
+            // Переводим старые активные лоты в abandoned
             $activeLots = $this->em->getRepository(MarketLot::class)->findBy([
                 'user' => $user,
                 'status' => LotStatus::ACTIVE,
             ]);
 
             foreach ($activeLots as $oldLot) {
-                if ($oldLot->getItemTemplate()->getTier() === ItemTier::FREE && $oldLot->getFreeMiniGame() !== null) {
-                    $previousFreeGame = $oldLot->getFreeMiniGame();
-                }
                 $oldLot->setStatus(LotStatus::ABANDONED);
-            }
-
-            // Если активного бесплатного лота не осталось (игрок его уже забрал), ищем последний бесплатный в истории
-            if ($previousFreeGame === null && $lastFreeLot !== null) {
-                $recentLots = $this->em->getRepository(MarketLot::class)->findBy(
-                    ['user' => $user],
-                    ['createdAt' => 'DESC', 'id' => 'DESC'],
-                    15,
-                );
-                foreach ($recentLots as $recentLot) {
-                    if ($recentLot->getItemTemplate()->getTier() === ItemTier::FREE && $recentLot->getFreeMiniGame() !== null) {
-                        $previousFreeGame = $recentLot->getFreeMiniGame();
-                        break;
-                    }
-                }
             }
 
             // 2. Создаём 9 новых слотов по категориям
