@@ -1,0 +1,75 @@
+{% extends 'base.html.twig' %}
+{% set tpl = item.itemTemplate %}
+{% block title %}Продажа: {{ tpl.title }} — Симулятор перекупа{% endblock %}
+
+{% block body %}
+<div style="margin-top: 16px;">
+    <a href="{{ path('app_inventory') }}" class="btn btn-outline">← Назад на склад</a>
+</div>
+
+<div class="deal-layout">
+    <aside class="deal-info">
+        <img src="{{ tpl.imageUrl }}" alt="{{ tpl.title }}" onerror="this.src='/images/items/default.svg'">
+        <span class="badge {{ tpl.tier.badgeClass }}">{{ tpl.tier.label }}</span>
+        <h1 style="font-size: 20px; margin: 10px 0 6px;">{{ tpl.title }}</h1>
+        <p style="font-size: 14px; color: var(--muted); margin: 0 0 12px;">{{ tpl.description }}</p>
+
+        <div class="deal-stat-row"><span>Ваша цена покупки</span><strong>{{ item.boughtPriceFloat|number_format(0, '.', ' ') }} ₽</strong></div>
+        <div class="deal-stat-row"><span>Рыночная цена</span><strong>{{ tpl.baseMarketPriceFloat|number_format(0, '.', ' ') }} ₽</strong></div>
+        <div class="deal-stat-row"><span>Покупатель</span><strong>{{ item.buyerArchetype.name }}</strong></div>
+        <div class="deal-stat-row"><span>Текущее предложение</span><strong id="deal-current-price" style="font-size: 18px;">{{ item.buyerCurrentOfferFloat|number_format(0, '.', ' ') }} ₽</strong></div>
+        <div class="deal-stat-row"><span>Осталось сообщений</span><strong id="deal-messages-left">{{ item.sellMessagesLeft }} / 15</strong></div>
+
+        <div class="deal-actions">
+            <button
+                type="button"
+                id="btn-confirm-deal"
+                class="btn btn-success"
+                data-url="{{ path('api_inventory_accept_sell', {id: item.id}) }}"
+            >
+                Продать за {{ item.buyerCurrentOfferFloat|number_format(0, '.', ' ') }} ₽
+            </button>
+            <button
+                type="button"
+                id="btn-cancel-deal"
+                class="btn btn-danger"
+                data-url="{{ path('api_inventory_reject_sell', {id: item.id}) }}"
+            >
+                Отклонить
+            </button>
+        </div>
+    </aside>
+
+    <section class="chat-panel"
+        id="chat-app"
+        data-mode="sell"
+        data-active="1"
+        data-message-url="{{ path('api_inventory_message', {id: item.id}) }}"
+        data-confirm-label="Продать за"
+        data-typing-text="Покупатель печатает..."
+        data-return-url="{{ path('app_inventory') }}"
+    >
+        <div class="ai-notice">
+            Внимание: вы торгуетесь с ИИ-ботом (Qwen3 8B). Все цены и товары виртуальные.
+        </div>
+        <div class="chat-topbar">
+            <strong>Чат с покупателем: {{ item.buyerArchetype.name }}</strong>
+            <span class="mood-badge mood-neutral" id="bot-mood-badge">Нейтрален</span>
+        </div>
+        <div class="chat-messages" id="chat-messages">
+            {% for msg in messages %}
+                <div class="msg msg-{{ msg.sender }}">{{ msg.content }}</div>
+            {% endfor %}
+        </div>
+        <div class="typing-indicator" id="typing-indicator">Покупатель печатает...</div>
+        <form class="chat-form" id="chat-form">
+            <input type="text" id="chat-input" placeholder="Убедите покупателя поднять цену..." maxlength="600" autocomplete="off">
+            <button type="submit" class="btn btn-primary" id="chat-send-btn">Отправить</button>
+        </form>
+    </section>
+</div>
+{% endblock %}
+
+{% block javascripts %}
+<script src="{{ asset('js/chat.js') }}"></script>
+{% endblock %}

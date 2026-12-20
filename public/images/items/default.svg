@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 160" width="240" height="160">
+  <rect width="240" height="160" fill="#eef2f7" rx="12" />
+  <rect x="75" y="42" width="90" height="66" rx="8" fill="#cbd5e1" />
+  <circle cx="105" cy="68" r="9" fill="#94a3b8" />
+  <path d="M84 100 L114 74 L136 92 L152 80 L158 100 Z" fill="#64748b" />
+  <text x="120" y="132" text-anchor="middle" font-family="Arial, sans-serif" font-size="13" fill="#64748b">Товар</text>
+</svg>

@@ -1,0 +1,26 @@
+{% extends 'base.html.twig' %}
+{% block title %}Регистрация — Симулятор перекупа{% endblock %}
+
+{% block body %}
+<div class="auth-box">
+    <h1>Создать аккаунт</h1>
+    {% if error %}
+        <div class="alert alert-error">{{ error }}</div>
+    {% endif %}
+    <form method="post" action="{{ path('app_register') }}">
+        <div class="form-group">
+            <label for="username">Игровой логин</label>
+            <input type="text" id="username" name="username" value="{{ username }}" required minlength="3" maxlength="32">
+        </div>
+        <div class="form-group">
+            <label for="password">Пароль</label>
+            <input type="password" id="password" name="password" required minlength="6">
+        </div>
+        <input type="hidden" name="_csrf_token" value="{{ csrf_token('register') }}">
+        <button type="submit" class="btn btn-success" style="width: 100%;">Начать с 5 000 ₽</button>
+    </form>
+    <p style="text-align: center; font-size: 14px; color: var(--muted); margin-top: 14px;">
+        Уже есть аккаунт? <a href="{{ path('app_login') }}" style="color: var(--primary-dark); font-weight: 600;">Войти</a>
+    </p>
+</div>
+{% endblock %}

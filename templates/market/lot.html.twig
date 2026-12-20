@@ -1,0 +1,77 @@
+{% extends 'base.html.twig' %}
+{% set item = lot.itemTemplate %}
+{% block title %}Торг: {{ item.title }} — Симулятор перекупа{% endblock %}
+
+{% block body %}
+<div style="margin-top: 16px;">
+    <a href="{{ path('app_market') }}" class="btn btn-outline">← Назад на рынок</a>
+</div>
+
+<div class="deal-layout">
+    <aside class="deal-info">
+        <img src="{{ item.imageUrl }}" alt="{{ item.title }}" onerror="this.src='/images/items/default.svg'">
+        <span class="badge {{ item.tier.badgeClass }}">{{ item.tier.label }}</span>
+        <h1 style="font-size: 20px; margin: 10px 0 6px;">{{ item.title }}</h1>
+        <p style="font-size: 14px; color: var(--muted); margin: 0 0 12px;">{{ item.description }}</p>
+
+        <div class="deal-stat-row"><span>Состояние</span><strong>{{ item.condition }}</strong></div>
+        <div class="deal-stat-row"><span>Продавец</span><strong>{{ lot.archetype.name }}</strong></div>
+        <div class="deal-stat-row"><span>Начальная цена</span><strong>{{ lot.initialPriceFloat|number_format(0, '.', ' ') }} ₽</strong></div>
+        <div class="deal-stat-row"><span>Текущая цена</span><strong id="deal-current-price" style="font-size: 18px;">{{ lot.currentPriceFloat|number_format(0, '.', ' ') }} ₽</strong></div>
+        <div class="deal-stat-row"><span>Осталось сообщений</span><strong id="deal-messages-left">{{ lot.messagesLeft }} / 15</strong></div>
+
+        <div class="deal-actions">
+            <button
+                type="button"
+                id="btn-confirm-deal"
+                class="btn btn-success"
+                data-url="{{ path('api_lot_buy', {id: lot.id}) }}"
+                {% if not lot.active %}disabled{% endif %}
+            >
+                Купить за {{ lot.currentPriceFloat|number_format(0, '.', ' ') }} ₽
+            </button>
+            <button
+                type="button"
+                id="btn-cancel-deal"
+                class="btn btn-danger"
+                data-url="{{ path('api_lot_abandon', {id: lot.id}) }}"
+                {% if not lot.active %}disabled{% endif %}
+            >
+                Отказаться
+            </button>
+        </div>
+    </aside>
+
+    <section class="chat-panel"
+        id="chat-app"
+        data-mode="buy"
+        data-active="{{ lot.active ? '1' : '0' }}"
+        data-message-url="{{ path('api_lot_message', {id: lot.id}) }}"
+        data-confirm-label="Купить за"
+        data-typing-text="Продавец печатает..."
+        data-return-url="{{ path('app_market') }}"
+    >
+        <div class="ai-notice">
+            Внимание: вы торгуетесь с ИИ-ботом (Qwen3 8B). Все цены и товары виртуальные.
+        </div>
+        <div class="chat-topbar">
+            <strong>Чат с продавцом: {{ lot.archetype.name }}</strong>
+            <span class="mood-badge mood-neutral" id="bot-mood-badge">Нейтрален</span>
+        </div>
+        <div class="chat-messages" id="chat-messages">
+            {% for msg in messages %}
+                <div class="msg msg-{{ msg.sender }}">{{ msg.content }}</div>
+            {% endfor %}
+        </div>
+        <div class="typing-indicator" id="typing-indicator">Продавец печатает...</div>
+        <form class="chat-form" id="chat-form">
+            <input type="text" id="chat-input" placeholder="Напишите аргумент или свою цену..." maxlength="600" autocomplete="off" {% if not lot.active %}disabled{% endif %}>
+            <button type="submit" class="btn btn-primary" id="chat-send-btn" {% if not lot.active %}disabled{% endif %}>Отправить</button>
+        </form>
+    </section>
+</div>
+{% endblock %}
+
+{% block javascripts %}
+<script src="{{ asset('js/chat.js') }}"></script>
+{% endblock %}

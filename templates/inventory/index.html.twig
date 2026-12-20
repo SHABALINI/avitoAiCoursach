@@ -1,0 +1,78 @@
+{% extends 'base.html.twig' %}
+{% block title %}Склад — Симулятор перекупа{% endblock %}
+
+{% block body %}
+<div class="page-header">
+    <h1>Мой склад</h1>
+    <a href="{{ path('app_market') }}" class="btn btn-primary">На рынок</a>
+</div>
+
+{% if items is empty %}
+    <div class="card" style="padding: 32px; text-align: center;">
+        <p style="margin: 0 0 12px; color: var(--muted);">На складе пока пусто. Купите товар на рынке или заберите бесплатный лот.</p>
+        <div><a href="{{ path('app_market') }}" class="btn btn-primary">Перейти на рынок</a></div>
+    </div>
+{% else %}
+    <div class="grid">
+        {% for inv in items %}
+            {% set item = inv.itemTemplate %}
+            <article class="card {{ inv.status.value == 'sold' ? 'card-disabled' : '' }}">
+                <div class="card-img-wrap">
+                    <span class="badge {{ item.tier.badgeClass }}">{{ item.tier.label }}</span>
+                    <img src="{{ item.imageUrl }}" alt="{{ item.title }}" onerror="this.src='/images/items/default.svg'">
+                </div>
+                <div class="card-body">
+                    <h2 class="card-title">{{ item.title }}</h2>
+                    <div class="card-meta">Куплено за: <strong>{{ inv.boughtPriceFloat|number_format(0, '.', ' ') }} ₽</strong></div>
+                    <div class="card-meta">Рынок: {{ item.baseMarketPriceFloat|number_format(0, '.', ' ') }} ₽</div>
+                    {% if inv.status.value == 'sold' %}
+                        {% set profit = (inv.soldPrice|default(0)) - inv.boughtPriceFloat %}
+                        <div class="card-meta">Продано за: <strong>{{ inv.soldPrice|number_format(0, '.', ' ') }} ₽</strong></div>
+                        <div class="card-meta">
+                            Профит: <span class="{{ profit >= 0 ? 'profit-pos' : 'profit-neg' }}">{{ profit >= 0 ? '+' : '' }}{{ profit|number_format(0, '.', ' ') }} ₽</span>
+                        </div>
+                    {% endif %}
+                    <div class="card-actions">
+                        {% if inv.status.value == 'in_stock' %}
+                            <button
+                                type="button"
+                                class="btn btn-success js-start-sell"
+                                data-url="{{ path('api_inventory_start_sell', {id: inv.id}) }}"
+                            >
+                                Найти покупателя
+                            </button>
+                        {% elseif inv.status.value == 'selling' %}
+                            <a href="{{ path('app_inventory_sell', {id: inv.id}) }}" class="btn btn-primary">Вернуться к торгу</a>
+                        {% else %}
+                            <button type="button" class="btn btn-outline" disabled>Продано</button>
+                        {% endif %}
+                    </div>
+                </div>
+            </article>
+        {% endfor %}
+    </div>
+{% endif %}
+{% endblock %}
+
+{% block javascripts %}
+<script>
+document.querySelectorAll('.js-start-sell').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+        btn.disabled = true;
+        try {
+            const res = await fetch(btn.dataset.url, { method: 'POST' });
+            const data = await res.json();
+            if (data.ok && data.redirectUrl) {
+                window.location.href = data.redirectUrl;
+            } else {
+                alert(data.error || 'Не удалось найти покупателя.');
+                btn.disabled = false;
+            }
+        } catch (e) {
+            alert('Ошибка сети.');
+            btn.disabled = false;
+        }
+    });
+});
+</script>
+{% endblock %}

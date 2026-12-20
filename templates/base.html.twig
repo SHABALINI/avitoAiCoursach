@@ -1,24 +1,41 @@
 <!DOCTYPE html>
-<html>
-    <head>
-        <meta charset="UTF-8">
-        <title>{% block title %}Welcome!{% endblock %}</title>
-        <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 128 128%22><text y=%221.2em%22 font-size=%2296%22>⚫️</text><text y=%221.3em%22 x=%220.2em%22 font-size=%2276%22 fill=%22%23fff%22>sf</text></svg>">
-        {% block stylesheets %}
-        {% endblock %}
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Симулятор перекупа{% endblock %}</title>
+    <link rel="stylesheet" href="{{ asset('css/app.css') }}">
+</head>
+<body>
+    {% if app.user %}
+        <header class="header">
+            <div class="header-inner">
+                <a href="{{ path('app_market') }}" class="logo">ПерекупSim</a>
+                <nav class="nav">
+                    <a href="{{ path('app_market') }}" class="{{ app.request.attributes.get('_route') starts with 'app_market' or app.request.attributes.get('_route') == 'app_lot_show' ? 'active' : '' }}">Рынок</a>
+                    <a href="{{ path('app_inventory') }}" class="{{ app.request.attributes.get('_route') starts with 'app_inventory' ? 'active' : '' }}">Склад</a>
+                </nav>
+                <div class="user-stats">
+                    <span class="stat-pill stat-balance" id="header-balance">{{ app.user.balanceFloat|number_format(0, '.', ' ') }} ₽</span>
+                    <span class="stat-pill">Ур. {{ app.user.level }} ({{ app.user.xp }} XP)</span>
+                    <span class="stat-pill">{{ app.user.username }}</span>
+                    <a href="{{ path('app_logout') }}" class="btn btn-outline">Выйти</a>
+                </div>
+            </div>
+        </header>
+    {% endif %}
 
-        {% block javascripts %}
-            {% block importmap %}{{ importmap('app') }}{% endblock %}
-        {% endblock %}
+    <main class="container">
+        {% for msg in app.flashes('success') %}
+            <div class="alert alert-success" style="margin-top: 16px;">{{ msg }}</div>
+        {% endfor %}
+        {% for msg in app.flashes('error') %}
+            <div class="alert alert-error" style="margin-top: 16px;">{{ msg }}</div>
+        {% endfor %}
 
-        {% set frankenphp_hot_reload = app.request.server.get('FRANKENPHP_HOT_RELOAD') %}
-        {% if frankenphp_hot_reload %}
-        <meta name="frankenphp-hot-reload:url" content="{{ frankenphp_hot_reload }}">
-        <script src="https://cdn.jsdelivr.net/npm/idiomorph"></script>
-        <script src="https://cdn.jsdelivr.net/npm/frankenphp-hot-reload/+esm" type="module"></script>
-        {% endif %}
-    </head>
-    <body>
         {% block body %}{% endblock %}
-    </body>
+    </main>
+
+    {% block javascripts %}{% endblock %}
+</body>
 </html>

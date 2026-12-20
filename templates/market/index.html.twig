@@ -1,0 +1,133 @@
+{% extends 'base.html.twig' %}
+{% block title %}Рынок — Симулятор перекупа{% endblock %}
+
+{% block body %}
+<div class="page-header">
+    <h1>Рынок (9 лотов)</h1>
+    <button
+        id="refresh-market-btn"
+        class="btn btn-primary"
+        data-cooldown="{{ cooldownRemaining }}"
+        data-url="{{ path('api_market_refresh') }}"
+        {% if cooldownRemaining > 0 %}disabled{% endif %}
+    >
+        {% if cooldownRemaining > 0 %}
+            Обновить через {{ cooldownRemaining }} сек
+        {% else %}
+            Обновить рынок
+        {% endif %}
+    </button>
+</div>
+
+<div class="grid">
+    {% for lot in lots %}
+        {% set item = lot.itemTemplate %}
+        {% set isFree = item.tier.value == 'free' %}
+        {% set isActive = lot.active %}
+        <article class="card {{ isActive ? '' : 'card-disabled' }}" id="lot-card-{{ lot.id }}">
+            <div class="card-img-wrap">
+                <span class="badge {{ item.tier.badgeClass }}">{{ item.tier.label }}</span>
+                <img src="{{ item.imageUrl }}" alt="{{ item.title }}" onerror="this.src='/images/items/default.svg'">
+            </div>
+            <div class="card-body">
+                <h2 class="card-title">{{ item.title }}</h2>
+                <div class="card-price">
+                    {% if isFree %}
+                        0 ₽
+                    {% else %}
+                        {{ lot.currentPriceFloat|number_format(0, '.', ' ') }} ₽
+                    {% endif %}
+                </div>
+                <div class="card-meta">Состояние: {{ item.condition }}</div>
+                <div class="card-meta">Продавец: {{ lot.archetype.name }}</div>
+                <div class="card-actions">
+                    {% if not isActive %}
+                        <button class="btn btn-outline" disabled>
+                            {{ lot.status.value == 'bought' ? 'Куплено' : 'Недоступно' }}
+                        </button>
+                    {% elseif isFree %}
+                        <button
+                            class="btn btn-success js-open-minigame"
+                            data-lot-id="{{ lot.id }}"
+                            data-lot-title="{{ item.title }}"
+                            data-claim-url="{{ path('api_lot_claim_free', {id: lot.id}) }}"
+                        >
+                            Забрать бесплатно
+                        </button>
+                    {% else %}
+                        <a href="{{ path('app_lot_show', {id: lot.id}) }}" class="btn btn-primary">Начать торг</a>
+                    {% endif %}
+                </div>
+            </div>
+        </article>
+    {% endfor %}
+</div>
+
+{# Модальное окно мини-игры для бесплатного лота #}
+<div class="modal-backdrop" id="minigame-modal" aria-hidden="true">
+    <div class="modal">
+        <h2 style="margin-top: 0;">Скилл-тест: поймай тайминг</h2>
+        <p id="minigame-item-title" style="color: var(--muted); font-size: 14px;"></p>
+        <p style="font-size: 14px;">Остановите бегунок в <strong>зелёной зоне 3 раза подряд</strong>!</p>
+        <div class="stat-pill" style="display: inline-block;">Попаданий: <span id="minigame-hits">0</span> / 3</div>
+
+        <div class="game-track">
+            <div class="game-zone" id="game-zone" style="left: 38%; width: 22%;"></div>
+            <div class="game-cursor" id="game-cursor"></div>
+        </div>
+
+        <div id="minigame-feedback" style="min-height: 22px; font-size: 14px; font-weight: 600; margin-bottom: 12px;"></div>
+
+        <div style="display: flex; gap: 10px; justify-content: center;">
+            <button type="button" class="btn btn-success" id="minigame-stop-btn">Стоп!</button>
+            <button type="button" class="btn btn-outline" id="minigame-close-btn">Закрыть</button>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block javascripts %}
+<script src="{{ asset('js/minigame.js') }}"></script>
+<script>
+(() => {
+    const btn = document.getElementById('refresh-market-btn');
+    if (!btn) return;
+    let remaining = parseInt(btn.dataset.cooldown || '0', 10);
+
+    const updateTimer = () => {
+        if (remaining > 0) {
+            btn.disabled = true;
+            btn.textContent = `Обновить через ${remaining} сек`;
+            remaining--;
+            setTimeout(updateTimer, 1000);
+        } else {
+            btn.disabled = false;
+            btn.textContent = 'Обновить рынок';
+        }
+    };
+    if (remaining > 0) updateTimer();
+
+    btn.addEventListener('click', async () => {
+        btn.disabled = true;
+        try {
+            const res = await fetch(btn.dataset.url, { method: 'POST' });
+            const data = await res.json();
+            if (data.ok) {
+                window.location.reload();
+            } else {
+                alert(data.error || 'Не удалось обновить рынок.');
+                if (data.cooldownRemaining) {
+                    remaining = data.cooldownRemaining;
+                    updateTimer();
+                } else {
+                    btn.disabled = false;
+                }
+            }
+        } catch (e) {
+            alert('Ошибка сети при обновлении рынка.');
+            btn.disabled = false;
+        }
+    });
+})();
+</script>
+{% endblock %}
