@@ -1,0 +1,38 @@
+# yaml-language-server: $schema=../vendor/symfony/dependency-injection/Loader/schema/services.schema.json
+
+# This file is the entry point to configure your own services.
+# Files in the packages/ subdirectory configure your dependencies.
+# See also https://symfony.com/doc/current/service_container/import.html
+
+# Put parameters here that don't need to change on each machine where the app is deployed
+# https://symfony.com/doc/current/best_practices.html#use-parameters-for-application-configuration
+parameters:
+    env(LLM_API_URL): 'https://api.proxyapi.ru/openai/v1/chat/completions'
+    env(LLM_API_KEY): ''
+    env(LLM_MODEL): 'qwen/qwen3-8b'
+
+    llm.api_url: '%env(string:LLM_API_URL)%'
+    llm.api_key: '%env(string:LLM_API_KEY)%'
+    llm.model: '%env(string:LLM_MODEL)%'
+
+services:
+    # default configuration for services in *this* file
+    _defaults:
+        autowire: true      # Automatically injects dependencies in your services.
+        autoconfigure: true # Automatically registers your services as commands, event subscribers, etc.
+        bind:
+            string $llmApiUrl: '%llm.api_url%'
+            string $llmApiKey: '%llm.api_key%'
+            string $llmModel: '%llm.model%'
+
+    # makes classes in src/ available to be used as services
+    # this creates a service per class whose id is the fully-qualified class name
+    App\:
+        resource: '../src/'
+        exclude:
+            - '../src/DependencyInjection/'
+            - '../src/Entity/'
+            - '../src/Kernel.php'
+
+    # add more service definitions when explicit configuration is needed
+    # please note that last definitions always *replace* previous ones
