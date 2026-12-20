@@ -176,6 +176,8 @@ final class LlmClientService
         $payload = [
             'model' => $this->llmModel,
             'temperature' => 0.7,
+            'reasoning_effort' => 'none',
+            'max_tokens' => 300,
             'response_format' => ['type' => 'json_object'],
             'messages' => $messages,
         ];

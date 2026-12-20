@@ -104,7 +104,8 @@ final class PromptBuilderService
 
     private function buildJsonRulesLayer(): string
     {
-        return "СИСТЕМНЫЕ ПРАВИЛА ФОРМАТА:\n"
+        return "/no_think\n"
+            . "СИСТЕМНЫЕ ПРАВИЛА ФОРМАТА:\n"
             . "1. Отвечай ИСКЛЮЧИТЕЛЬНО валидным JSON-объектом без markdown-обёрток, без ```json и без любого текста вне JSON.\n"
             . "2. Формат ответа:\n"
             . '{"reply_text": "Ответ в образе (1-3 коротких предложения на русском)", "mood": "friendly|neutral|annoyed|angry", "new_price": 4500, "deal_broken": false}' . "\n"
