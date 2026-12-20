@@ -1,0 +1,85 @@
+{% extends 'base.html.twig' %}
+{% block title %}История продаж — Симулятор перекупа{% endblock %}
+
+{% block body %}
+{% set nextDir = currentDir == 'desc' ? 'asc' : 'desc' %}
+<div class="page-header">
+    <h1>История продаж</h1>
+    <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
+        <div class="sort-bar">
+            <a href="{{ path('app_history', {sort: 'date', dir: currentDir}) }}"
+               class="sort-pill {{ currentSort == 'date' ? 'is-active' : '' }}">
+                По дате
+            </a>
+            <a href="{{ path('app_history', {sort: 'price', dir: currentDir}) }}"
+               class="sort-pill {{ currentSort == 'price' ? 'is-active' : '' }}">
+                По цене
+            </a>
+            <a href="{{ path('app_history', {sort: 'profit', dir: currentDir}) }}"
+               class="sort-pill {{ currentSort == 'profit' ? 'is-active' : '' }}">
+                По профиту
+            </a>
+            <a href="{{ path('app_history', {sort: currentSort, dir: nextDir}) }}"
+               class="sort-pill sort-dir"
+               title="Переключить направление сортировки">
+                {{ currentDir == 'desc' ? '↓ По убыванию' : '↑ По возрастанию' }}
+            </a>
+        </div>
+        <a href="{{ path('app_inventory') }}" class="btn btn-outline">← На склад</a>
+    </div>
+</div>
+
+{% if items is not empty %}
+    <div class="history-summary">
+        <div class="summary-card">
+            <span class="summary-label">Сделок</span>
+            <strong class="summary-value">{{ dealsCount }}</strong>
+        </div>
+        <div class="summary-card">
+            <span class="summary-label">Потрачено</span>
+            <strong class="summary-value">{{ totalSpent|number_format(0, '.', ' ') }} ₽</strong>
+        </div>
+        <div class="summary-card">
+            <span class="summary-label">Выручка</span>
+            <strong class="summary-value">{{ totalRevenue|number_format(0, '.', ' ') }} ₽</strong>
+        </div>
+        <div class="summary-card">
+            <span class="summary-label">Общий профит</span>
+            <strong class="summary-value {{ totalProfit >= 0 ? 'profit-pos' : 'profit-neg' }}">
+                {{ totalProfit >= 0 ? '+' : '' }}{{ totalProfit|number_format(0, '.', ' ') }} ₽
+            </strong>
+        </div>
+    </div>
+{% endif %}
+
+{% if items is empty %}
+    <div class="card" style="padding: 32px; text-align: center;">
+        <p style="margin: 0 0 12px; color: var(--muted);">Вы ещё не продали ни одного товара.</p>
+        <div><a href="{{ path('app_inventory') }}" class="btn btn-primary">Перейти на склад</a></div>
+    </div>
+{% else %}
+    <div class="grid">
+        {% for inv in items %}
+            {% set item = inv.itemTemplate %}
+            {% set profit = (inv.soldPrice|default(0)) - inv.boughtPriceFloat %}
+            <article class="card">
+                <div class="card-img-wrap">
+                    <span class="badge {{ item.tier.badgeClass }}">{{ item.tier.label }}</span>
+                    <img src="{{ item.imageUrl }}" alt="{{ item.title }}" onerror="this.src='/images/items/default.svg'">
+                </div>
+                <div class="card-body">
+                    <h2 class="card-title">{{ item.title }}</h2>
+                    <div class="card-meta">Куплено за: <strong>{{ inv.boughtPriceFloat|number_format(0, '.', ' ') }} ₽</strong></div>
+                    <div class="card-meta">Продано за: <strong>{{ inv.soldPrice|number_format(0, '.', ' ') }} ₽</strong></div>
+                    <div class="card-meta">
+                        Профит:
+                        <span class="{{ profit >= 0 ? 'profit-pos' : 'profit-neg' }}">
+                            {{ profit >= 0 ? '+' : '' }}{{ profit|number_format(0, '.', ' ') }} ₽
+                        </span>
+                    </div>
+                </div>
+            </article>
+        {% endfor %}
+    </div>
+{% endif %}
+{% endblock %}

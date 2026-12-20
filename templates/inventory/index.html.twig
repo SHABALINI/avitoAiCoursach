@@ -4,19 +4,39 @@
 {% block body %}
 <div class="page-header">
     <h1>Мой склад</h1>
-    <a href="{{ path('app_market') }}" class="btn btn-primary">На рынок</a>
+    <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
+        {% set nextDir = currentDir == 'desc' ? 'asc' : 'desc' %}
+        <div class="sort-bar">
+            <a href="{{ path('app_inventory', {sort: 'date', dir: currentDir}) }}"
+            class="sort-pill {{ currentSort == 'date' ? 'is-active' : '' }}">
+                По дате
+            </a>
+            <a href="{{ path('app_inventory', {sort: 'price', dir: currentDir}) }}"
+            class="sort-pill {{ currentSort == 'price' ? 'is-active' : '' }}">
+                По цене
+            </a>
+            <a href="{{ path('app_inventory', {sort: currentSort, dir: nextDir}) }}"
+            class="sort-pill sort-dir"
+            title="Переключить направление сортировки">
+                {{ currentDir == 'desc' ? '↓ По убыванию' : '↑ По возрастанию' }}
+            </a>
+        </div>
+    </div>
 </div>
 
 {% if items is empty %}
     <div class="card" style="padding: 32px; text-align: center;">
-        <p style="margin: 0 0 12px; color: var(--muted);">На складе пока пусто. Купите товар на рынке или заберите бесплатный лот.</p>
-        <div><a href="{{ path('app_market') }}" class="btn btn-primary">Перейти на рынок</a></div>
+        <p style="margin: 0 0 12px; color: var(--muted);">На складе сейчас пусто. Купите товар на рынке или заберите бесплатный лот.</p>
+        <div style="display: flex; gap: 10px; justify-content: center; flex-wrap: wrap;">
+            <a href="{{ path('app_market') }}" class="btn btn-primary">Перейти на рынок</a>
+            <a href="{{ path('app_history') }}" class="btn btn-outline">Открыть историю</a>
+        </div>
     </div>
 {% else %}
     <div class="grid">
         {% for inv in items %}
             {% set item = inv.itemTemplate %}
-            <article class="card {{ inv.status.value == 'sold' ? 'card-disabled' : '' }}">
+            <article class="card">
                 <div class="card-img-wrap">
                     <span class="badge {{ item.tier.badgeClass }}">{{ item.tier.label }}</span>
                     <img src="{{ item.imageUrl }}" alt="{{ item.title }}" onerror="this.src='/images/items/default.svg'">
@@ -25,26 +45,20 @@
                     <h2 class="card-title">{{ item.title }}</h2>
                     <div class="card-meta">Куплено за: <strong>{{ inv.boughtPriceFloat|number_format(0, '.', ' ') }} ₽</strong></div>
                     <div class="card-meta">Рынок: {{ item.baseMarketPriceFloat|number_format(0, '.', ' ') }} ₽</div>
-                    {% if inv.status.value == 'sold' %}
-                        {% set profit = (inv.soldPrice|default(0)) - inv.boughtPriceFloat %}
-                        <div class="card-meta">Продано за: <strong>{{ inv.soldPrice|number_format(0, '.', ' ') }} ₽</strong></div>
-                        <div class="card-meta">
-                            Профит: <span class="{{ profit >= 0 ? 'profit-pos' : 'profit-neg' }}">{{ profit >= 0 ? '+' : '' }}{{ profit|number_format(0, '.', ' ') }} ₽</span>
-                        </div>
+                    {% if inv.boughtAt is defined and inv.boughtAt %}
+                        <div class="card-meta">Куплено: {{ inv.boughtAt|date('d.m.Y H:i') }}</div>
                     {% endif %}
                     <div class="card-actions">
                         {% if inv.status.value == 'in_stock' %}
                             <button
                                 type="button"
                                 class="btn btn-success js-start-sell"
-                                data-url="{{ path('api_inventory_start_sell', {id: inv.id}) }}"
+                                data-url="{{ path('app_inventory_sell', {id: inv.id}) }}"
                             >
                                 Найти покупателя
                             </button>
                         {% elseif inv.status.value == 'selling' %}
                             <a href="{{ path('app_inventory_sell', {id: inv.id}) }}" class="btn btn-primary">Вернуться к торгу</a>
-                        {% else %}
-                            <button type="button" class="btn btn-outline" disabled>Продано</button>
                         {% endif %}
                     </div>
                 </div>
