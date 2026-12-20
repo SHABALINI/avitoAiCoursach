@@ -50,6 +50,7 @@
                             class="btn btn-success js-open-minigame"
                             data-lot-id="{{ lot.id }}"
                             data-lot-title="{{ item.title }}"
+                            data-minigame="{{ lot.freeMiniGame|default('timing') }}"
                             data-claim-url="{{ path('api_lot_claim_free', {id: lot.id}) }}"
                         >
                             Забрать бесплатно
@@ -66,20 +67,14 @@
 {# Модальное окно мини-игры для бесплатного лота #}
 <div class="modal-backdrop" id="minigame-modal" aria-hidden="true">
     <div class="modal">
-        <h2 style="margin-top: 0;">Скилл-тест: поймай тайминг</h2>
+        <h2 id="minigame-heading" style="margin-top: 0;">Скилл-тест</h2>
         <p id="minigame-item-title" style="color: var(--muted); font-size: 14px;"></p>
-        <p style="font-size: 14px;">Остановите бегунок в <strong>зелёной зоне 3 раза подряд</strong>!</p>
-        <div class="stat-pill" style="display: inline-block;">Попаданий: <span id="minigame-hits">0</span> / 3</div>
 
-        <div class="game-track">
-            <div class="game-zone" id="game-zone" style="left: 38%; width: 22%;"></div>
-            <div class="game-cursor" id="game-cursor"></div>
-        </div>
+        <div id="minigame-mount" style="margin: 14px 0;"></div>
 
         <div id="minigame-feedback" style="min-height: 22px; font-size: 14px; font-weight: 600; margin-bottom: 12px;"></div>
 
-        <div style="display: flex; gap: 10px; justify-content: center;">
-            <button type="button" class="btn btn-success" id="minigame-stop-btn">Стоп!</button>
+        <div style="display: flex; justify-content: center;">
             <button type="button" class="btn btn-outline" id="minigame-close-btn">Закрыть</button>
         </div>
     </div>
@@ -87,6 +82,8 @@
 {% endblock %}
 
 {% block javascripts %}
+<script src="{{ asset('js/minigame-host.js') }}"></script>
+<script src="{{ asset('js/minigames/timing.js') }}"></script>
 <script src="{{ asset('js/minigame.js') }}"></script>
 <script>
 (() => {

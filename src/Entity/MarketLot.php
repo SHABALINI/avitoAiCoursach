@@ -55,6 +55,9 @@ class MarketLot
     #[ORM\OrderBy(['createdAt' => 'ASC', 'id' => 'ASC'])]
     private Collection $messages;
 
+    #[ORM\Column(type: Types::STRING, length: 32, nullable: true)]
+    private ?string $freeMiniGame = null;
+
     public function __construct(
         User $user,
         ItemTemplate $itemTemplate,
@@ -191,4 +194,17 @@ class MarketLot
     {
         return $this->messages;
     }
+
+    public function getFreeMiniGame(): ?string
+    {
+        return $this->freeMiniGame;
+    }
+
+    public function setFreeMiniGame(?string $freeMiniGame): static
+    {
+        $this->freeMiniGame = $freeMiniGame;
+
+        return $this;
+    }
+    
 }

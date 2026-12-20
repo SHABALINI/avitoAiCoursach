@@ -27,6 +27,15 @@ final class MarketGeneratorService
         ItemTier::LUXURY->value => 2,
     ];
 
+    /** @var list<string> Доступные мини-игры для бесплатного лота */
+    private const FREE_MINI_GAMES = [
+        'timing',   // 1. Тайминг-бар
+        'thimbles', // 2. Наперстки
+        'sequence', // 3. Повтори последовательность
+        'balance',  // 4. Баланс / шкала давления
+        'wires',    // 5. Соединение проводов
+    ];
+
     public function __construct(
         private readonly EntityManagerInterface $em,
         private readonly int $marketRefreshCooldownSeconds = 300,
@@ -81,14 +90,38 @@ final class MarketGeneratorService
         $createdLots = [];
 
         $this->em->wrapInTransaction(function () use ($user, $archetypes, $byTier, &$createdLots): void {
-            // 1. Старые активные лоты переводим в abandoned
+            // 1. Запоминаем мини-игру предыдущего бесплатного лота (даже если он уже был забран)
+            $previousFreeGame = null;
+            $lastFreeLot = $this->em->getRepository(MarketLot::class)->findOneBy(
+                ['user' => $user],
+                ['createdAt' => 'DESC', 'id' => 'DESC'],
+            );
+
             $activeLots = $this->em->getRepository(MarketLot::class)->findBy([
                 'user' => $user,
                 'status' => LotStatus::ACTIVE,
             ]);
 
             foreach ($activeLots as $oldLot) {
+                if ($oldLot->getItemTemplate()->getTier() === ItemTier::FREE && $oldLot->getFreeMiniGame() !== null) {
+                    $previousFreeGame = $oldLot->getFreeMiniGame();
+                }
                 $oldLot->setStatus(LotStatus::ABANDONED);
+            }
+
+            // Если активного бесплатного лота не осталось (игрок его уже забрал), ищем последний бесплатный в истории
+            if ($previousFreeGame === null && $lastFreeLot !== null) {
+                $recentLots = $this->em->getRepository(MarketLot::class)->findBy(
+                    ['user' => $user],
+                    ['createdAt' => 'DESC', 'id' => 'DESC'],
+                    15,
+                );
+                foreach ($recentLots as $recentLot) {
+                    if ($recentLot->getItemTemplate()->getTier() === ItemTier::FREE && $recentLot->getFreeMiniGame() !== null) {
+                        $previousFreeGame = $recentLot->getFreeMiniGame();
+                        break;
+                    }
+                }
             }
 
             // 2. Создаём 9 новых слотов по категориям
@@ -125,6 +158,16 @@ final class MarketGeneratorService
                         $initialPrice,
                         $minAcceptablePrice,
                     );
+
+                    // Назначаем случайную мини-игру, гарантированно отличающуюся от прошлой
+                    if ($template->getTier() === ItemTier::FREE) {
+                        $availableGames = array_values(array_filter(
+                            self::FREE_MINI_GAMES,
+                            static fn (string $g): bool => $g !== $previousFreeGame,
+                        ));
+                        $chosenGame = $availableGames[random_int(0, count($availableGames) - 1)];
+                        $lot->setFreeMiniGame($chosenGame);
+                    }
 
                     $this->em->persist($lot);
 
@@ -168,7 +211,6 @@ final class MarketGeneratorService
         $archetype = $archetypes[random_int(0, count($archetypes) - 1)];
         $marketPrice = $item->getItemTemplate()->getBaseMarketPriceFloat();
 
-        // Для бесплатных товаров, у которых базовая цена 0, задаём минимальную рыночную оценку
         if ($marketPrice <= 0.0) {
             $marketPrice = 400.0;
         }
@@ -189,7 +231,6 @@ final class MarketGeneratorService
             $item->setSellMessagesLeft(15);
             $item->setStatus(InventoryStatus::SELLING);
 
-            // Удаляем старые сообщения, если до этого от предыдущего покупателя отказались
             foreach ($item->getMessages() as $oldMsg) {
                 $this->em->remove($oldMsg);
             }

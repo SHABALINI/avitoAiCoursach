@@ -177,7 +177,6 @@ final class LlmClientService
             'model' => $this->llmModel,
             'temperature' => 0.7,
             'response_format' => ['type' => 'json_object'],
-            'reasoning' => ['enabled' => false],
             'messages' => $messages,
         ];
 
@@ -191,7 +190,7 @@ final class LlmClientService
                         'Content-Type' => 'application/json',
                     ],
                     'json' => $payload,
-                    'timeout' => 8.0,
+                    'timeout' => 25.0,
                 ]);
 
                 $statusCode = $response->getStatusCode();
