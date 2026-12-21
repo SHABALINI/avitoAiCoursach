@@ -133,13 +133,14 @@ final class MarketGeneratorService
                         $initialPrice = 0.0;
                         $minAcceptablePrice = 0.0;
                     } else {
-                        $multiplier = random_int(95, 125) / 100.0;
+                        $multiplier = random_int(92, 120) / 100.0;
                         $initialPrice = round($template->getBaseMarketPriceFloat() * $multiplier, -1);
                         if ($initialPrice < 50.0) {
                             $initialPrice = round($template->getBaseMarketPriceFloat() * $multiplier, 2);
                         }
 
-                        $discountFactor = 1.0 - ($archetype->getMaxDiscountPercent() / 100.0);
+                        $discountPercent = max(10, $archetype->getMaxDiscountPercent());
+                        $discountFactor = 1.0 - ($discountPercent / 100.0);
                         $minAcceptablePrice = round($initialPrice * $discountFactor, 2);
                     }
 
@@ -207,13 +208,14 @@ final class MarketGeneratorService
             $marketPrice = 400.0;
         }
 
-        $initialOfferRatio = random_int(70, 90) / 100.0;
+        $initialOfferRatio = random_int(80, 95) / 100.0;
         $initialOffer = round($marketPrice * $initialOfferRatio, -1);
         if ($initialOffer < 50.0) {
             $initialOffer = round($marketPrice * $initialOfferRatio, 2);
         }
 
-        $maxAcceptable = round($marketPrice * (1.0 + ($archetype->getMaxOverpayPercent() / 100.0)), 2);
+        $overpayPercent = max(15, $archetype->getMaxOverpayPercent());
+        $maxAcceptable = round($marketPrice * (1.0 + ($overpayPercent / 100.0)), 2);
 
         $this->em->wrapInTransaction(function () use ($item, $archetype, $initialOffer, $maxAcceptable): void {
             $item->setBuyerArchetype($archetype);
