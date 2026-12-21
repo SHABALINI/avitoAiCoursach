@@ -52,27 +52,25 @@
         <div class="ai-notice">
             Внимание: вы торгуетесь с ИИ-ботом (Deepseek-V4-flash). Все цены и товары виртуальные.
         </div>
+        {% set lastMood = 'neutral' %}
+        {% for msg in messages %}
+            {% if msg.sender == 'bot' and msg.mood is not null %}
+                {% set lastMood = msg.mood.value %}
+            {% endif %}
+        {% endfor %}
+
+        {% set moodLabels = {
+            'friendly': 'Дружелюбен',
+            'neutral': 'Нейтрален',
+            'annoyed': 'Раздражён',
+            'angry': 'Злой'
+        } %}
+
         <div class="chat-topbar">
-            {% set lastMood = 'neutral' %}
-            {% for msg in messages %}
-                {% if msg.sender == 'bot' and msg.mood is not null %}
-                    {% set lastMood = msg.mood.value %}
-                {% endif %}
-            {% endfor %}
-
-            {% set moodLabels = {
-                'friendly': 'Дружелюбен',
-                'neutral': 'Нейтрален',
-                'annoyed': 'Раздражён',
-                'angry': 'Злой'
-            } %}
-
-            <div class="chat-topbar">
-                <strong>Чат с покупателем: {{ item.buyerArchetype.name }}</strong>
-                <span class="mood-badge mood-{{ lastMood }}" id="bot-mood-badge">
-                    {{ moodLabels[lastMood] ?? 'Нейтрален' }}
-                </span>
-            </div>
+            <strong>Чат с покупателем: {{ item.buyerArchetype.name }}</strong>
+            <span class="mood-badge mood-{{ lastMood }}" id="bot-mood-badge">
+                {{ moodLabels[lastMood] ?? 'Нейтрален' }}
+            </span>
         </div>
         <div class="chat-messages" id="chat-messages">
             {% for msg in messages %}

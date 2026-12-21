@@ -54,9 +54,25 @@
         <div class="ai-notice">
             Внимание: вы торгуетесь с ИИ-ботом (Qwen3 8B). Все цены и товары виртуальные.
         </div>
+        {% set lastMood = 'neutral' %}
+        {% for msg in messages %}
+            {% if msg.sender == 'bot' and msg.mood is not null %}
+                {% set lastMood = msg.mood.value %}
+            {% endif %}
+        {% endfor %}
+
+        {% set moodLabels = {
+            'friendly': 'Дружелюбен',
+            'neutral': 'Нейтрален',
+            'annoyed': 'Раздражён',
+            'angry': 'Злой'
+        } %}
+
         <div class="chat-topbar">
             <strong>Чат с продавцом: {{ lot.archetype.name }}</strong>
-            <span class="mood-badge mood-neutral" id="bot-mood-badge">Нейтрален</span>
+            <span class="mood-badge mood-{{ lastMood }}" id="bot-mood-badge">
+                {{ moodLabels[lastMood] ?? 'Нейтрален' }}
+            </span>
         </div>
         <div class="chat-messages" id="chat-messages">
             {% for msg in messages %}
