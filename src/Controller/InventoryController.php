@@ -16,6 +16,11 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\CurrentUser;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
+use App\Entity\ChatMessage;
+use App\Enum\BotMood;
+use App\Service\LlmClientService;
+use App\Service\ModerationService;
+use App\Service\PromptBuilderService;
 
 #[IsGranted('ROLE_USER')]
 final class InventoryController extends AbstractController
@@ -218,7 +223,7 @@ final class InventoryController extends AbstractController
 
         return $this->json([
             'ok' => true,
-            'redirectUrl' => $this->generateUrl('app_history'),
+            'balance' => (float) $user->getBalance(),
         ]);
     }
 
@@ -250,7 +255,9 @@ final class InventoryController extends AbstractController
         InventoryItem $item,
         Request $request,
         EntityManagerInterface $em,
-        // TODO: внедрите ваш сервис переговоров, например: NegotiationService $negotiationService
+        ModerationService $moderationService,
+        PromptBuilderService $promptBuilder,
+        LlmClientService $llmClient,
         #[CurrentUser] User $user,
     ): JsonResponse {
         if ($item->getUser()->getId() !== $user->getId()) {
@@ -261,20 +268,112 @@ final class InventoryController extends AbstractController
             return $this->json(['ok' => false, 'error' => 'Этот товар сейчас не на продаже.'], Response::HTTP_CONFLICT);
         }
 
+        if ($item->getSellMessagesLeft() <= 0) {
+            return $this->json([
+                'ok' => false,
+                'error' => 'Лимит сообщений исчерпан.',
+                'dealBroken' => true,
+            ], Response::HTTP_CONFLICT);
+        }
+
         $data = json_decode($request->getContent(), true);
         $text = trim((string) ($data['message'] ?? $data['text'] ?? ''));
 
-        if ($text === '') {
-            return $this->json(['ok' => false, 'error' => 'Введите текст сообщения.'], Response::HTTP_BAD_REQUEST);
+        $check = $moderationService->checkUserMessage($text);
+        if (!$check['allowed']) {
+            if ($check['reason'] === 'empty' || $check['reason'] === 'too_long') {
+                return $this->json(['ok' => false, 'error' => $check['systemMessage']], Response::HTTP_BAD_REQUEST);
+            }
+
+            $userMsg = new ChatMessage(ChatMessage::SENDER_USER, $text, inventoryItem: $item);
+            $sysMsg = new ChatMessage(ChatMessage::SENDER_SYSTEM, $check['systemMessage'], inventoryItem: $item);
+            $em->persist($userMsg);
+            $em->persist($sysMsg);
+
+            $dealBroken = false;
+            $newOffer = $item->getBuyerCurrentOfferFloat();
+
+            if ($check['severe']) {
+                $item->setStatus(InventoryStatus::IN_STOCK);
+                $dealBroken = true;
+            } elseif ($check['reason'] === 'prompt_injection') {
+                $newOffer = max(1.0, round($newOffer * 0.85, 2));
+                $item->setBuyerCurrentOffer($newOffer);
+                $item->setSellMessagesLeft(max(0, $item->getSellMessagesLeft() - 1));
+                if ($item->getSellMessagesLeft() === 0) {
+                    $item->setStatus(InventoryStatus::IN_STOCK);
+                    $dealBroken = true;
+                }
+            }
+
+            $em->flush();
+
+            return $this->json([
+                'ok' => true,
+                'sender' => 'system',
+                'reply' => $check['systemMessage'],
+                'currentPrice' => $newOffer,
+                'messagesLeft' => $item->getSellMessagesLeft(),
+                'mood' => BotMood::ANGRY->value,
+                'moodLabel' => 'Злой',
+                'dealBroken' => $dealBroken,
+            ]);
         }
 
-        // TODO: замените на реальный вызов вашего сервиса переговоров (DeepSeek)
+        // Важно: строим промпт ДО сохранения текущего сообщения в коллекцию,
+        // иначе оно попадёт в историю дважды
+        $promptMessages = $promptBuilder->buildSellMessages($item, $text);
+
+        $result = $llmClient->negotiateSell(
+            $promptMessages,
+            $item->getBuyerCurrentOfferFloat(),
+            $item->getBuyerMaxAcceptablePriceFloat(),
+        );
+
+        $userMsg = new ChatMessage(
+            ChatMessage::SENDER_USER,
+            $text,
+            inventoryItem: $item,
+        );
+        $botMsg = new ChatMessage(
+            ChatMessage::SENDER_BOT,
+            $result['reply_text'],
+            inventoryItem: $item,
+            priceAfter: $result['new_price'],
+            mood: $result['mood'],
+        );
+
+        $em->persist($userMsg);
+        $em->persist($botMsg);
+
+        $item->setBuyerCurrentOffer($result['new_price']);
+        $messagesLeft = max(0, $item->getSellMessagesLeft() - 1);
+        $item->setSellMessagesLeft($messagesLeft);
+
+        $dealBroken = $result['deal_broken'] || $messagesLeft === 0;
+        if ($dealBroken) {
+            $item->setStatus(InventoryStatus::IN_STOCK);
+        }
+
         $em->flush();
 
+        $moodLabel = match ($result['mood']) {
+            BotMood::FRIENDLY => 'Дружелюбен',
+            BotMood::NEUTRAL => 'Нейтрален',
+            BotMood::ANNOYED => 'Раздражён',
+            BotMood::ANGRY => 'Злой',
+        };
+
         return $this->json([
-            'ok' => true,
-            'reply' => '...',
-            'currentOffer' => $item->getBuyerCurrentOffer(),
+            'ok' => $result['ok'],
+            'reply' => $result['reply_text'],
+            'replyText' => $result['reply_text'],
+            'newPrice' => $result['new_price'],
+            'currentPrice' => $result['new_price'],
+            'messagesLeft' => $messagesLeft,
+            'mood' => $result['mood']->value,
+            'moodLabel' => $moodLabel,
+            'dealBroken' => $dealBroken,
         ]);
     }
 }
