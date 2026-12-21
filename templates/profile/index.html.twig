@@ -1,0 +1,153 @@
+{% extends 'base.html.twig' %}
+{% block title %}Профиль — Симулятор перекупа{% endblock %}
+
+{% block body %}
+<div class="profile-layout">
+    {# Левая колонка — аватарка и форма загрузки #}
+    <aside class="profile-sidebar">
+        <div class="profile-avatar-wrap">
+            {% if app.user.avatarUrl %}
+                <img src="{{ asset(app.user.avatarUrl) }}" alt="Аватар" class="profile-avatar">
+            {% else %}
+                <div class="profile-avatar profile-avatar-placeholder">
+                    {{ app.user.username|first|upper }}
+                </div>
+            {% endif %}
+        </div>
+
+        <form method="post" action="{{ path('app_profile_avatar') }}" enctype="multipart/form-data" class="avatar-form">
+            <input type="hidden" name="_csrf_token" value="{{ csrf_token('avatar') }}">
+            <label class="btn btn-outline btn-file">
+                Загрузить аватар
+                <input type="file" name="avatar" accept="image/jpeg,image/png,image/gif,image/webp" required hidden>
+            </label>
+            <button type="submit" class="btn btn-primary" style="width:100%;">Сохранить</button>
+            <p class="avatar-hint">JPG, PNG, GIF, WebP до 2 МБ</p>
+        </form>
+
+        {# Прогресс-бар уровня #}
+        <div class="level-progress-card">
+            <div class="level-label">
+                <span>Уровень {{ app.user.level }}</span>
+                <span>{{ rank.emoji }} {{ rank.label }}</span>
+            </div>
+            <div class="xp-bar">
+                <div class="xp-bar-fill" style="width: {{ xpPercent }}%;"></div>
+            </div>
+            <div class="xp-text">
+                {{ xpProgress }} / {{ xpNeeded }} XP
+            </div>
+            <div class="xp-text" style="font-size:12px;color:var(--muted);">
+                Всего {{ app.user.xp }} XP
+            </div>
+        </div>
+    </aside>
+
+    {# Правая колонка — статистика #}
+    <main class="profile-main">
+        <div class="page-header" style="margin-top:0;">
+            <h1>{{ app.user.username }}</h1>
+            <span class="rank-badge {{ rank.cssClass }}">{{ rank.emoji }} {{ rank.label }}</span>
+        </div>
+
+        <div class="stats-grid">
+            {# Финансы #}
+            <section class="stats-section">
+                <h2 class="stats-section-title">💰 Финансы</h2>
+                <div class="stats-cards">
+                    <div class="stat-card">
+                        <span class="stat-label">Баланс</span>
+                        <span class="stat-value stat-value-money">{{ app.user.balanceFloat|number_format(0, '.', ' ') }} ₽</span>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-label">Всего заработано</span>
+                        <span class="stat-value stat-value-money">{{ totalEarned|number_format(0, '.', ' ') }} ₽</span>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-label">Всего потрачено</span>
+                        <span class="stat-value stat-value-money">{{ totalSpent|number_format(0, '.', ' ') }} ₽</span>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-label">Чистая прибыль</span>
+                        <span class="stat-value {{ totalProfit >= 0 ? 'stat-value-profit' : 'stat-value-loss' }}">
+                            {{ totalProfit >= 0 ? '+' : '' }}{{ totalProfit|number_format(0, '.', ' ') }} ₽
+                        </span>
+                    </div>
+                </div>
+            </section>
+
+            {# Сделки #}
+            <section class="stats-section">
+                <h2 class="stats-section-title">📊 Сделки</h2>
+                <div class="stats-cards">
+                    <div class="stat-card">
+                        <span class="stat-label">Всего сделок</span>
+                        <span class="stat-value">{{ app.user.dealsCompleted }}</span>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-label">Куплено товаров</span>
+                        <span class="stat-value">{{ totalSold }}</span>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-label">На складе</span>
+                        <span class="stat-value">{{ totalInStock }}</span>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-label">Лучшая сделка</span>
+                        <span class="stat-value stat-value-profit">+{{ bestDealProfit|number_format(0, '.', ' ') }} ₽</span>
+                    </div>
+                </div>
+            </section>
+
+            {# Достижения #}
+            <section class="stats-section">
+                <h2 class="stats-section-title">🏆 Достижения</h2>
+                <div class="stats-cards">
+                    <div class="stat-card">
+                        <span class="stat-label">Уровень</span>
+                        <span class="stat-value">{{ app.user.level }}</span>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-label">Звание</span>
+                        <span class="stat-value">{{ rank.emoji }} {{ rank.label }}</span>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-label">Всего XP</span>
+                        <span class="stat-value">{{ app.user.xp }}</span>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-label">Бесплатно получено</span>
+                        <span class="stat-value">{{ app.user.freeItemsClaimed }}</span>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        {# Таблица званий #}
+        <section class="ranks-reference">
+            <h2 class="stats-section-title">📈 Таблица званий</h2>
+            <div class="ranks-table">
+                {% set ranks = [
+                    {level: '1–3',   code: 'salaga',         label: 'Салага'},
+                    {level: '4–7',   code: 'temschik',       label: 'Темщик'},
+                    {level: '8–12',  code: 'mamkin_perekup', label: 'Мамкин перекуп'},
+                    {level: '13–18', code: 'baryga',         label: 'Барыга'},
+                    {level: '19–25', code: 'speculyant',     label: 'Спекулянт'},
+                    {level: '26–35', code: 'akula_rynka',    label: 'Акула рынка'},
+                    {level: '36–50', code: 'bazarny_korol',  label: 'Базарный король'},
+                ] %}
+                {% for r in ranks %}
+                    {% set isCurrent = r.code == rank.value %}
+                    <div class="rank-row {{ isCurrent ? 'rank-row-current' : '' }}">
+                        <span class="rank-level">{{ r.level }}</span>
+                        <span class="rank-name rank-{{ r.code }}">{{ r.label }}</span>
+                        {% if isCurrent %}
+                            <span class="rank-current-badge">Текущее</span>
+                        {% endif %}
+                    </div>
+                {% endfor %}
+            </div>
+        </section>
+    </main>
+</div>
+{% endblock %}

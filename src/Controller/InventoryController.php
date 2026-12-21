@@ -216,8 +216,14 @@ final class InventoryController extends AbstractController
                 $item->setSoldAt(new \DateTimeImmutable());
             }
 
-            // TODO: если в User баланс хранится строкой или есть addBalance(), поправьте эту строку
             $user->setBalance((float) $user->getBalance() + $finalPrice);
+
+            // Обновляем статистику
+            $boughtPrice = $item->getBoughtPriceFloat();
+            $profit = $finalPrice - $boughtPrice;
+            $user->addRevenue($finalPrice);
+            $user->updateBestDealProfit($profit);
+
             $em->flush();
         });
 

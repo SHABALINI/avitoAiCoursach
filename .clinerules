@@ -1,0 +1,112 @@
+# Симулятор перекупа — Cline Rules
+
+## 🏗️ Стек технологий
+
+| Компонент | Технология |
+|---|---|
+| Backend | PHP 8.4, Symfony 7.4 |
+| База данных | PostgreSQL 16 |
+| ORM | Doctrine 3 (DBAL 4) |
+| Шаблоны | Twig 3.x |
+| Frontend | HTML, CSS, Vanilla JS, Stimulus, Turbo |
+| CSS-фреймворк | Кастомный (CSS-переменные) |
+| Asset Mapper | Symfony Asset Mapper (importmap.php) |
+| LLM | Qwen (через Ollama / proxyapi.ru) |
+| Тесты | PHPUnit 13 |
+| Docker | docker-compose (compose.yaml + compose.override.yaml) |
+| Миграции | Doctrine Migrations |
+| Авторизация | Symfony Security (form_login) |
+
+## 📁 Структура проекта
+
+```
+perekup-sim/
+├── assets/              # Frontend-ресурсы (Stimulus, Turbo, CSS, JS)
+│   ├── controllers/     # Stimulus-контроллеры
+│   ├── styles/          # Глобальные CSS
+│   └── vendor/          # Вендорные JS-пакеты
+├── bin/                 # Консольные скрипты (console, phpunit)
+├── config/              # Конфигурация Symfony
+│   ├── packages/        # Конфиги бандлов (doctrine, security, twig, monolog, rate_limiter и др.)
+│   └── routes/          # Роутинг
+├── migrations/          # Миграции Doctrine (схема БД)
+├── public/              # Document root
+│   ├── css/app.css      # Глобальные стили (кастомные)
+│   ├── images/items/    # Иконки товаров
+│   ├── js/              # Клиентские JS-скрипты
+│   │   ├── chat.js          # Чат торга
+│   │   ├── minigame-host.js # Хост мини-игр
+│   │   └── minigames/       # 5 мини-игр (timing, thimbles, sequence, balance, wires)
+│   └── uploads/avatars/ # Загруженные аватарки пользователей
+├── src/                 # PHP-код приложения
+│   ├── Controller/      # Контроллеры (Auth, Market, Inventory, LotApi, Profile)
+│   ├── DataFixtures/    # Фикстуры для тестовых данных
+│   ├── Entity/          # Doctrine-сущности
+│   ├── Enum/            # Enum'ы (BotMood, InventoryStatus, ItemTier, LotStatus, UserRank)
+│   ├── Repository/      # Репозитории Doctrine
+│   └── Service/         # Сервисы (LlmClient, MarketGenerator, Moderation, PromptBuilder)
+├── templates/           # Twig-шаблоны
+│   ├── auth/            # Логин / регистрация
+│   ├── inventory/       # Склад, история, продажа
+│   ├── market/          # Рынок, лот (чат торга)
+│   └── profile/         # Профиль игрока
+├── tests/               # PHPUnit-тесты
+├── translations/        # Переводы (пока не используются)
+└── var/                 # Кеш, логи, сессии (runtime)
+```
+
+## 🧱 Слои и ответственность
+
+### Entity (`src/Entity/`)
+- **User** — пользователь (баланс, XP, уровень, звание, аватарка, статистика)
+- **ItemTemplate** — шаблон товара (название, цена, тир, изображение)
+- **MarketLot** — лот на рынке (товар + продавец-архетип + цена + состояние торга)
+- **InventoryItem** — товар на складе игрока (купленный, проданный)
+- **Archetype** — архетип продавца/покупателя-бота (характер, границы уступок)
+- **ChatMessage** — сообщение в чате торга (от кого, текст, цена после, настроение)
+
+### Enum (`src/Enum/`)
+- **ItemTier** — FREE, CHEAP, MID, HIGH, LUXURY (с HTML-классами и метками)
+- **LotStatus** — ACTIVE, BOUGHT, ABANDONED
+- **InventoryStatus** — IN_STOCK, SELLING, SOLD
+- **BotMood** — FRIENDLY, NEUTRAL, ANNOYED, ANGRY
+- **UserRank** — 7 званий от Салаги до Базарного короля
+
+### Controller (`src/Controller/`)
+- **AuthController** — `/login`, `/register`, `/logout`
+- **MarketController** — `/market` (список 9 лотов), `/lot/{id}` (чат торга)
+- **LotApiController** — `/api/market/refresh`, `/api/lot/{id}/message`, `/api/lot/{id}/buy`, `/api/lot/{id}/claim-free`, `/api/lot/{id}/abandon`
+- **InventoryController** — `/inventory`, `/history`, `/inventory/{id}/sell`, API для продажи товара боту
+- **ProfileController** — `/profile` (статистика + аватарка)
+
+### Service (`src/Service/`)
+- **MarketGeneratorService** — генерация 9 лотов рынка + старт обратной продажи
+- **LlmClient / LlmClientService** — HTTP-клиент к LLM (Qwen через Ollama/proxyapi)
+- **PromptBuilderService** — сборка контекста промпта (история чата, архетип, цены)
+- **ModerationService** — фильтр сообщений (мат, спам, prompt injection)
+
+## 🔐 Безопасность
+- form_login (логин/пароль)
+- CSRF-защита на формах
+- Rate Limiter (20 сообщ./мин в чате)
+- Pessimistic locks на покупку/получение товара
+- Доступ к лотам/товарам только владельца
+
+## 💡 Ключевые механики
+1. **Рынок** — 9 товаров (1 free + 2 cheap + 2 mid + 2 high + 2 luxury)
+2. **Торг** — свободный диалог с LLM-ботом, цена меняется динамически, лимит сообщений
+3. **Обратная продажа** — товар со склада продаётся боту-покупателю
+4. **Мини-игры** — 5 игр для получения бесплатного товара
+5. **Прогрессия** — XP → уровень → звание (прогрессивная шкала)
+6. **Экономика** — стартовый баланс 5000 ₽
+
+## ⚙️ Полезные команды
+```bash
+php bin/console doctrine:migrations:migrate   # Применить миграции
+php bin/console doctrine:fixtures:load        # Загрузить фикстуры
+php bin/console cache:clear                   # Очистить кеш
+php bin/console debug:router                  # Список маршрутов
+php bin/phpunit                               # Запуск тестов
+php bin/console make:migration                # Создать миграцию
+php bin/console make:entity                   # Создать/изменить сущность
+```

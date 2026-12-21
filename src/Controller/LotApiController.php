@@ -91,6 +91,7 @@ final class LotApiController extends AbstractController
 
                 $lockedUser->addXp(25);
                 $lockedUser->incrementDealsCompleted();
+                $lockedUser->incrementFreeItemsClaimed();
                 $em->flush();
 
                 return [

@@ -18,8 +18,14 @@
                 </nav>
                 <div class="user-stats">
                     <span class="stat-pill stat-balance" id="header-balance">{{ app.user.balanceFloat|number_format(0, '.', ' ') }} ₽</span>
-                    <span class="stat-pill">Ур. {{ app.user.level }} ({{ app.user.xp }} XP)</span>
-                    <span class="stat-pill">{{ app.user.username }}</span>
+                    <span class="stat-pill">Ур. {{ app.user.level }}</span>
+                    <a href="{{ path('app_profile') }}" class="user-info-link">
+                        {% if app.user.avatarUrl %}
+                            <img src="{{ asset(app.user.avatarUrl) }}" alt="" class="header-avatar">
+                        {% endif %}
+                        <span class="user-info-name">{{ app.user.username }}</span>
+                        <span class="user-info-rank">{{ app.user.rank.emoji }} {{ app.user.rank.label }}</span>
+                    </a>
                     <a href="{{ path('app_logout') }}" class="btn btn-outline">Выйти</a>
                 </div>
             </div>
