@@ -225,7 +225,7 @@ class AppFixtures extends Fixture
                 'price' => '0.00',
                 'tier' => ItemTier::FREE,
                 'prompt' => 'Среди кучи хлама есть оригинальный блок Apple 20W и плетёный кабель Baseus. Всё рабочее, просто нужно перебрать.',
-                'image' => '/images/items/cables.svg',
+                'image' => '/images/items/cables.webp',
             ],
             [
                 'title' => 'Старый настольный вентилятор',
@@ -234,7 +234,7 @@ class AppFixtures extends Fixture
                 'price' => '0.00',
                 'tier' => ItemTier::FREE,
                 'prompt' => 'Сломана кнопка первой скорости, но вторая и третья работают отлично. Пластик слегка пожелтел.',
-                'image' => '/images/items/fan.svg',
+                'image' => '/images/items/fan.webp',
             ],
             [
                 'title' => 'Старый велосипедный насос',
@@ -243,7 +243,7 @@ class AppFixtures extends Fixture
                 'price' => '0.00',
                 'tier' => ItemTier::FREE,
                 'prompt' => 'Нужно просто поменять копеечную резинку в шланге — сам цилиндр и манометр полностью живые.',
-                'image' => '/images/items/pump.svg',
+                'image' => '/images/items/pump.webp',
             ],
             [
                 'title' => 'Коробка старых журналов',
@@ -252,7 +252,7 @@ class AppFixtures extends Fixture
                 'price' => '0.00',
                 'tier' => ItemTier::FREE,
                 'prompt' => 'Внутри завалялся почти новый коллекционный постер с ретро-спорткаром, который можно продать отдельно.',
-                'image' => '/images/items/magazines.svg',
+                'image' => '/images/items/magazines.webp',
             ],
 
             // CHEAP 
@@ -263,7 +263,7 @@ class AppFixtures extends Fixture
                 'price' => '6800.00',
                 'tier' => ItemTier::CHEAP,
                 'prompt' => 'Один канал памяти иногда капризничает при XMP, в стоке всё стабильно.',
-                'image' => '/images/items/cpu_i5_10400f.svg',
+                'image' => '/images/items/cpu_i5_10400f.webp',
             ],
             [
                 'title' => 'Ryzen 5 3600',
@@ -272,7 +272,7 @@ class AppFixtures extends Fixture
                 'price' => '6200.00',
                 'tier' => ItemTier::CHEAP,
                 'prompt' => 'Ножки все ровные, но на крышке есть царапины от дешёвого кулера. Без боксового охлаждения.',
-                'image' => '/images/items/cpu_r5_3600.svg',
+                'image' => '/images/items/cpu_r5_3600.webp',
             ],
             [
                 'title' => 'RX 580 8GB (2048SP)',
@@ -281,7 +281,7 @@ class AppFixtures extends Fixture
                 'price' => '6500.00',
                 'tier' => ItemTier::CHEAP,
                 'prompt' => 'Почти наверняка из фермы, но BIOS родной. Один вентилятор иногда трещит на старте.',
-                'image' => '/images/items/gpu_rx580.svg',
+                'image' => '/images/items/gpu_rx580.webp',
             ],
             [
                 'title' => 'Механическая клавиатура Redragon (TKL)',
@@ -290,7 +290,7 @@ class AppFixtures extends Fixture
                 'price' => '1800.00',
                 'tier' => ItemTier::CHEAP,
                 'prompt' => 'Скрытый дефект: клавиша пробела иногда даблкликает, а на корпусе нет одной резиновой ножки. Коробка не сохранилась, кабель целый.',
-                'image' => '/images/items/keyboard.svg',
+                'image' => '/images/items/keyboard.webp',
             ],
             [
                 'title' => 'Роутер TP-Link Archer C6',
@@ -299,7 +299,7 @@ class AppFixtures extends Fixture
                 'price' => '1500.00',
                 'tier' => ItemTier::CHEAP,
                 'prompt' => 'Реально использовался пару месяцев. Блок питания родной, коробка на месте. Хороший аргумент продавца — почти новый.',
-                'image' => '/images/items/router.svg',
+                'image' => '/images/items/router.webp',
             ],
             [
                 'title' => 'Термос Stanley 1L (потёртый)',
@@ -308,7 +308,7 @@ class AppFixtures extends Fixture
                 'price' => '1200.00',
                 'tier' => ItemTier::CHEAP,
                 'prompt' => 'Вмятина на дне, из-за которой слегка качается на столе. Но вакуум не нарушен — кипяток держит 20 часов. Оригинал, не реплика.',
-                'image' => '/images/items/thermos.svg',
+                'image' => '/images/items/thermos.webp',
             ],
             [
                 'title' => 'Игровая мышь Logitech G102',
@@ -317,7 +317,7 @@ class AppFixtures extends Fixture
                 'price' => '1100.00',
                 'tier' => ItemTier::CHEAP,
                 'prompt' => 'Белый пластик слегка потёрся под большим пальцем, колёсико иногда прокручивает рывками. Сенсор идеален.',
-                'image' => '/images/items/mouse.svg',
+                'image' => '/images/items/mouse.webp',
             ],
             [
                 'title' => 'Настольная лампа IKEA Терциал',
@@ -326,7 +326,7 @@ class AppFixtures extends Fixture
                 'price' => '1400.00',
                 'tier' => ItemTier::CHEAP,
                 'prompt' => 'Пружины тугие, не провисают, в комплекте дорогая тёплая LED-лампа. Скрытых дефектов нет.',
-                'image' => '/images/items/lamp.svg',
+                'image' => '/images/items/lamp.webp',
             ],
             [
                 'title' => 'Проводные наушники Lyazhkis',
@@ -335,7 +335,7 @@ class AppFixtures extends Fixture
                 'price' => '1200.00',
                 'tier' => ItemTier::CHEAP,
                 'prompt' => 'Иногда слегка шуршит штекер 3.5 мм при повороте, но сам звук и амбушюры в полном порядке.',
-                'image' => '/images/items/studio_headphones.svg',
+                'image' => '/images/items/studio_headphones.webp',
             ],
             [
                 'title' => 'Электрочайник из нержавейки',
@@ -344,43 +344,7 @@ class AppFixtures extends Fixture
                 'price' => '1600.00',
                 'tier' => ItemTier::CHEAP,
                 'prompt' => 'На дне есть лёгкая накипь (легко отмывается лимонной кислотой). Подставка и кнопка полностью исправны.',
-                'image' => '/images/items/kettle.svg',
-            ],
-            [
-                'title' => 'Kingston Fury Beast DDR4 16GB (2x8) 3200MHz',
-                'description' => 'Популярный кит DDR4 с низким радиатором и поддержкой XMP.',
-                'condition' => 'Б/у',
-                'price' => '3800.00',
-                'tier' => ItemTier::CHEAP,
-                'prompt' => 'Тест MemTest86 пройден без ошибок, наклейки на месте.',
-                'image' => '/images/items/ram_ddr4_16_fury.svg',
-            ],
-            [
-                'title' => 'G.Skill Ripjaws V DDR4 16GB (2x8) 3600MHz',
-                'description' => 'Шустрая память DDR4 с таймингами CL18.',
-                'condition' => 'Б/у',
-                'price' => '4100.00',
-                'tier' => ItemTier::CHEAP,
-                'prompt' => 'На одном радиаторе есть лёгкая потёртость от кулера.',
-                'image' => '/images/items/ram_ddr4_16_ripjaws.svg',
-            ],
-            [
-                'title' => 'Crucial Ballistix DDR4 16GB (2x8) 3200MHz',
-                'description' => 'Любимая оверклокерами память на чипах Micron E-die.',
-                'condition' => 'Б/у',
-                'price' => '4600.00',
-                'tier' => ItemTier::CHEAP,
-                'prompt' => 'Редкий кит, уже снят с производства — энтузиасты охотно берут.',
-                'image' => '/images/items/ram_ddr4_16_ballistix.svg',
-            ],
-            [
-                'title' => 'Patriot Viper Elite II DDR4 16GB (2x8) 3600MHz',
-                'description' => 'Недорогой комплект DDR4 с красными радиаторами.',
-                'condition' => 'Есть дефект',
-                'price' => '3100.00',
-                'tier' => ItemTier::CHEAP,
-                'prompt' => 'В одном модуле отклеился уголок термопрокладки, на 3200 МГц работает стабильно.',
-                'image' => '/images/items/ram_ddr4_16_viper.svg',
+                'image' => '/images/items/kettle.webp',
             ],
             [
                 'title' => 'Thermalright Phantom Spirit 120 SE',
@@ -389,45 +353,27 @@ class AppFixtures extends Fixture
                 'price' => '4200.00',
                 'tier' => ItemTier::CHEAP,
                 'prompt' => 'Крепления под AM4/AM5 и LGA1700 в комплекте, термопаста почти кончилась.',
-                'image' => '/images/items/cooler_ps120.svg',
+                'image' => '/images/items/cooler_ps120.webp',
             ],
 
             // MID 
             [
-                'title' => 'TeamGroup T-Create Expert DDR5 32GB (2x16) 6000MHz',
-                'description' => 'Строгая память без подсветки с низкими таймингами CL30.',
-                'condition' => 'Как новый',
-                'price' => '12400.00',
-                'tier' => ItemTier::MID,
-                'prompt' => 'Отлично встаёт под крупные воздушные кулеры.',
-                'image' => '/images/items/ram_ddr5_32_tcreate.svg',
-            ],
-            [
                 'title' => 'Corsair Vengeance LPX DDR4 32GB (2x16) 3600MHz',
                 'description' => 'Комплект 32 ГБ для тяжёлых задач и современных игр.',
-                'condition' => 'Как новый',
-                'price' => '7600.00',
+                'condition' => 'Б/у',
+                'price' => '14000.00',
                 'tier' => ItemTier::MID,
-                'prompt' => 'Блистер вскрыт, работала полгода на XMP 3600 CL18.',
-                'image' => '/images/items/ram_ddr4_32_lpx.svg',
+                'prompt' => 'Когда вставлял в сокеты что то щелкнуло и болше неработает',
+                'image' => '/images/items/ram_ddr4_32_lpx.webp',
             ],
             [
                 'title' => 'ADATA XPG Spectrix D35G DDR4 32GB (2x16) 3200MHz',
                 'description' => 'Комплект DDR4 с настраиваемой ARGB-подсветкой.',
                 'condition' => 'Б/у',
-                'price' => '7200.00',
+                'price' => '12000.00',
                 'tier' => ItemTier::MID,
-                'prompt' => 'Подсветка светится ровно, софт материнки видит без проблем.',
-                'image' => '/images/items/ram_ddr4_32_xpg.svg',
-            ],
-            [
-                'title' => 'Kingston Fury Beast DDR5 32GB (2x16) 6000MHz',
-                'description' => 'Оптимальный комплект DDR5 под платформы AM5 и LGA1700.',
-                'condition' => 'Как новый',
-                'price' => '11800.00',
-                'tier' => ItemTier::MID,
-                'prompt' => 'Поддерживает EXPO и XMP, коробка и чек в комплекте.',
-                'image' => '/images/items/ram_ddr5_32_fury.svg',
+                'prompt' => 'Подсветка светится ровно, но уронил золотые ножки в писо и теперь там накипь какая то или чо.',
+                'image' => '/images/items/ram_ddr4_32_xpg.webp',
             ],
             [
                 'title' => 'Core i5-12400F',
@@ -436,7 +382,7 @@ class AppFixtures extends Fixture
                 'price' => '11200.00',
                 'tier' => ItemTier::MID,
                 'prompt' => 'Работал под башней на 4 трубки, в комплекте только сам процессор.',
-                'image' => '/images/items/cpu_i5_12400f.svg',
+                'image' => '/images/items/cpu_i5_12400f.webp',
             ],
             [
                 'title' => 'Ryzen 5 5600',
@@ -445,7 +391,7 @@ class AppFixtures extends Fixture
                 'price' => '9800.00',
                 'tier' => ItemTier::MID,
                 'prompt' => 'Легко берёт PBO -20 по кривой, блистер и наклейка сохранены.',
-                'image' => '/images/items/cpu_r5_5600.svg',
+                'image' => '/images/items/cpu_r5_5600.webp',
             ],
             [
                 'title' => 'Ryzen 5 7500F',
@@ -454,7 +400,7 @@ class AppFixtures extends Fixture
                 'price' => '15500.00',
                 'tier' => ItemTier::MID,
                 'prompt' => 'ОЕМ-поставка, контакты чистые, в играх почти не греется.',
-                'image' => '/images/items/cpu_r5_7500f.svg',
+                'image' => '/images/items/cpu_r5_7500f.webp',
             ],
             [
                 'title' => 'RX 6600 8GB',
@@ -463,7 +409,7 @@ class AppFixtures extends Fixture
                 'price' => '15500.00',
                 'tier' => ItemTier::MID,
                 'prompt' => 'Драйверы иногда сбрасывались на старом БП, в тестах стабильна. Коробки нет.',
-                'image' => '/images/items/gpu_rx6600.svg',
+                'image' => '/images/items/gpu_rx6600.webp',
             ],
             [
                 'title' => 'GTX 1660 Super 6GB',
@@ -472,7 +418,7 @@ class AppFixtures extends Fixture
                 'price' => '12500.00',
                 'tier' => ItemTier::MID,
                 'prompt' => 'Кулеры без люфта, но термопаста подсохла — в играх греется до 80 °C. Пло пломба на месте.',
-                'image' => '/images/items/gpu_gtx1660s.svg',
+                'image' => '/images/items/gpu_gtx1660s.webp',
             ],
             [
                 'title' => 'RTX 2060 Super 8GB',
@@ -481,7 +427,7 @@ class AppFixtures extends Fixture
                 'price' => '16500.00',
                 'tier' => ItemTier::MID,
                 'prompt' => 'Дроссели слегка пищат под 200+ FPS в меню. Карта не вскрывалась, коробка потеряна.',
-                'image' => '/images/items/gpu_rtx2060s.svg',
+                'image' => '/images/items/gpu_rtx2060s.webp',
             ],
             [
                 'title' => 'Наушники Sony WH-1000XM4',
@@ -490,7 +436,7 @@ class AppFixtures extends Fixture
                 'price' => '12500.00',
                 'tier' => ItemTier::MID,
                 'prompt' => 'Амбушюры слегка облезли по краям (замена стоит около 800 руб.), батарея держит отлично — около 25 часов. Нет аудиокабеля 3.5 мм.',
-                'image' => '/images/items/headphones.svg',
+                'image' => '/images/items/headphones.webp',
             ],
             [
                 'title' => 'Nintendo Switch Lite (Turquoise)',
@@ -499,7 +445,7 @@ class AppFixtures extends Fixture
                 'price' => '11000.00',
                 'tier' => ItemTier::MID,
                 'prompt' => 'Скрытый дефект: левый стик начинает слегка дрифтить в меню. На экране наклеено защитное стекло без царапин.',
-                'image' => '/images/items/switch.svg',
+                'image' => '/images/items/switch.webp',
             ],
             [
                 'title' => 'Монитор 27" IPS 144Hz',
@@ -508,7 +454,7 @@ class AppFixtures extends Fixture
                 'price' => '9800.00',
                 'tier' => ItemTier::MID,
                 'prompt' => 'Один битый пиксель в правом верхнем углу (виден только на чёрном) и лёгкие засветы. Кабель DisplayPort в комплекте.',
-                'image' => '/images/items/monitor.svg',
+                'image' => '/images/items/monitor.webp',
             ],
             [
                 'title' => 'Кофеварка рожковая DeLonghi Dedica',
@@ -517,7 +463,7 @@ class AppFixtures extends Fixture
                 'price' => '10500.00',
                 'tier' => ItemTier::MID,
                 'prompt' => 'Требуется декальцинация — давно не чистили лимонной кислотой. В остальном помпа бодрая, капучинатор не забит.',
-                'image' => '/images/items/coffee.svg',
+                'image' => '/images/items/coffee.webp',
             ],
             [
                 'title' => 'Велосипед горный Stels Navigator',
@@ -526,7 +472,7 @@ class AppFixtures extends Fixture
                 'price' => '14000.00',
                 'tier' => ItemTier::MID,
                 'prompt' => 'Нужно настроить задний переключатель и смазать цепь. Покрышки почти новые, рама без трещин.',
-                'image' => '/images/items/bike.svg',
+                'image' => '/images/items/bike.webp',
             ],
             [
                 'title' => 'Механическая клавиатура (Silent)',
@@ -535,7 +481,7 @@ class AppFixtures extends Fixture
                 'price' => '5400.00',
                 'tier' => ItemTier::MID,
                 'prompt' => 'Состояние отличное, но в коробке не хватает двух запасных кейкапов и пуллера.',
-                'image' => '/images/items/silent_keyboard.svg',
+                'image' => '/images/items/silent_keyboard.webp',
             ],
             [
                 'title' => 'Кожаная куртка-косуха',
@@ -544,7 +490,7 @@ class AppFixtures extends Fixture
                 'price' => '7200.00',
                 'tier' => ItemTier::MID,
                 'prompt' => 'Кожа без трещин и потёртостей, но молния на левом кармане ходит туговато.',
-                'image' => '/images/items/jacket.svg',
+                'image' => '/images/items/jacket.webp',
             ],
             [
                 'title' => 'Arc A750 8GB',
@@ -553,7 +499,7 @@ class AppFixtures extends Fixture
                 'price' => '18500.00',
                 'tier' => ItemTier::MID,
                 'prompt' => 'Требует включённого Resizable BAR в BIOS, иначе в старых играх просадки.',
-                'image' => '/images/items/gpu_arc_a750.svg',
+                'image' => '/images/items/gpu_arc_a750.webp',
             ],
             [
                 'title' => 'Samsung 980 PRO 1TB NVMe',
@@ -562,7 +508,7 @@ class AppFixtures extends Fixture
                 'price' => '8900.00',
                 'tier' => ItemTier::MID,
                 'prompt' => 'Ресурс здоровья 91%, прошивка обновлена (проблема старых версий устранена).',
-                'image' => '/images/items/ssd_980pro.svg',
+                'image' => '/images/items/ssd_980pro.webp',
             ],
             [
                 'title' => 'Corsair RM850x (2021) 850W',
@@ -571,7 +517,7 @@ class AppFixtures extends Fixture
                 'price' => '12900.00',
                 'tier' => ItemTier::MID,
                 'prompt' => 'Не хватает одного SATA-кабеля из комплекта, остальные провода на месте.',
-                'image' => '/images/items/psu_rm850x.svg',
+                'image' => '/images/items/psu_rm850x.webp',
             ],
             [
                 'title' => 'Logitech G Pro X Superlight 2',
@@ -580,10 +526,46 @@ class AppFixtures extends Fixture
                 'price' => '13400.00',
                 'tier' => ItemTier::MID,
                 'prompt' => 'Сток-глайды подстёрлись, в комплекте донгл, кабель и запасной гриптейп.',
-                'image' => '/images/items/mouse_superlight2.svg',
+                'image' => '/images/items/mouse_superlight2.webp',
             ],
 
             // HIGH 
+            [
+                'title' => 'Kingston Fury Beast DDR4 16GB (2x8) 3200MHz',
+                'description' => 'Популярный кит DDR4 с низким радиатором и поддержкой XMP.',
+                'condition' => 'Б/у',
+                'price' => '18000.00',
+                'tier' => ItemTier::HIGH,
+                'prompt' => 'Тест MemTest86 пройден без ошибок, наклейки на месте.',
+                'image' => '/images/items/ram_ddr4_16_fury.webp',
+            ],
+            [
+                'title' => 'G.Skill Ripjaws V DDR4 16GB (2x8) 3600MHz',
+                'description' => 'Шустрая память DDR4 с таймингами CL18.',
+                'condition' => 'Б/у',
+                'price' => '24000.00',
+                'tier' => ItemTier::HIGH,
+                'prompt' => 'На одном радиаторе есть лёгкая потёртость от кулера.',
+                'image' => '/images/items/ram_ddr4_16_ripjaws.webp',
+            ],
+            [
+                'title' => 'Crucial Ballistix DDR4 16GB (2x8) 3200MHz',
+                'description' => 'Любимая оверклокерами память на чипах Micron E-die.',
+                'condition' => 'Б/у',
+                'price' => '21000.00',
+                'tier' => ItemTier::HIGH,
+                'prompt' => 'Редкий кит, уже снят с производства — энтузиасты охотно берут.',
+                'image' => '/images/items/ram_ddr4_16_ballistix.webp',
+            ],
+            [
+                'title' => 'Patriot Viper Elite II DDR4 16GB (2x8) 3600MHz',
+                'description' => 'Недорогой комплект DDR4 с красными радиаторами.',
+                'condition' => 'Есть дефект',
+                'price' => '18000.00',
+                'tier' => ItemTier::HIGH,
+                'prompt' => 'В одном модуле отклеился уголок термопрокладки, на 3200 МГц работает стабильно.',
+                'image' => '/images/items/ram_ddr4_16_viper.webp',
+            ],
             [
                 'title' => 'Kingston KC3000 2TB NVMe',
                 'description' => 'Ёмкий быстрый SSD с DRAM-буфером под игры и проекты.',
@@ -591,25 +573,7 @@ class AppFixtures extends Fixture
                 'price' => '15800.00',
                 'tier' => ItemTier::HIGH,
                 'prompt' => 'Записано около 4 ТБ, радиатор материнской платы не приклеивался.',
-                'image' => '/images/items/ssd_kc3000.svg',
-            ],
-            [
-                'title' => 'G.Skill Trident Z5 RGB DDR5 32GB (2x16) 6400MHz',
-                'description' => 'Быстрая DDR5 с металлическими радиаторами и подсветкой.',
-                'condition' => 'Б/у',
-                'price' => '14500.00',
-                'tier' => ItemTier::HIGH,
-                'prompt' => 'На старых платах 6400 МГц может потребовать ручной подстройки напряжения контроллера.',
-                'image' => '/images/items/ram_ddr5_32_trident.svg',
-            ],
-            [
-                'title' => 'Corsair Vengeance DDR5 64GB (2x32) 5600MHz',
-                'description' => 'Большой объём для видеомонтажа, 3D и виртуализации.',
-                'condition' => 'Б/у',
-                'price' => '21500.00',
-                'tier' => ItemTier::HIGH,
-                'prompt' => 'Снята с рабочей станции, без дефектов.',
-                'image' => '/images/items/ram_ddr5_64_vengeance.svg',
+                'image' => '/images/items/ssd_kc3000.webp',
             ],
             [
                 'title' => 'Core i5-13600KF',
@@ -618,7 +582,7 @@ class AppFixtures extends Fixture
                 'price' => '24500.00',
                 'tier' => ItemTier::HIGH,
                 'prompt' => 'BIOS материнки обновлён до актуального микрокода, деградации не замечено.',
-                'image' => '/images/items/cpu_i5_13600kf.svg',
+                'image' => '/images/items/cpu_i5_13600kf.webp',
             ],
             [
                 'title' => 'Core i7-12700K',
@@ -627,7 +591,7 @@ class AppFixtures extends Fixture
                 'price' => '26500.00',
                 'tier' => ItemTier::HIGH,
                 'prompt' => 'Крышка слегка вогнута по центру из-за стандартного прижима, температуры в норме.',
-                'image' => '/images/items/cpu_i7_12700k.svg',
+                'image' => '/images/items/cpu_i7_12700k.webp',
             ],
             [
                 'title' => 'Ryzen 5 5500X3D',
@@ -636,7 +600,7 @@ class AppFixtures extends Fixture
                 'price' => '18500.00',
                 'tier' => ItemTier::HIGH,
                 'prompt' => 'Трей-версия без коробки, хомяк откусил одну ножку, но процессор все равно работает',
-                'image' => '/images/items/cpu_r7_5500x3d.svg',
+                'image' => '/images/items/cpu_r7_5500x3d.webp',
             ],
             [
                 'title' => 'Ryzen 7 5700X3D',
@@ -645,7 +609,7 @@ class AppFixtures extends Fixture
                 'price' => '21000.00',
                 'tier' => ItemTier::HIGH,
                 'prompt' => 'Трей-версия без коробки, перед продажей прогнан стресс-тест.',
-                'image' => '/images/items/cpu_r7_5700x3d.svg',
+                'image' => '/images/items/cpu_r7_5700x3d.webp',
             ],
             [
                 'title' => 'RX 6700 XT 12GB',
@@ -654,7 +618,7 @@ class AppFixtures extends Fixture
                 'price' => '26000.00',
                 'tier' => ItemTier::HIGH,
                 'prompt' => 'Лёгкий андервольт держит идеально, на корпусе есть пара пыльных разводов.',
-                'image' => '/images/items/gpu_rx6700xt.svg',
+                'image' => '/images/items/gpu_rx6700xt.webp',
             ],
             [
                 'title' => 'RTX 3060 12GB',
@@ -663,7 +627,7 @@ class AppFixtures extends Fixture
                 'price' => '24000.00',
                 'tier' => ItemTier::HIGH,
                 'prompt' => 'Память Samsung, температуры в норме. На бэкплейте есть пара царапин от отвёртки.',
-                'image' => '/images/items/gpu_rtx3060.svg',
+                'image' => '/images/items/gpu_rtx3060.webp',
             ],
             [
                 'title' => 'RTX 3060 Ti 8GB',
@@ -672,7 +636,7 @@ class AppFixtures extends Fixture
                 'price' => '27500.00',
                 'tier' => ItemTier::HIGH,
                 'prompt' => 'Работала в домашнем ПК, чек не сохранился. На высоких оборотах слышен шелест подшипников.',
-                'image' => '/images/items/gpu_rtx3060ti.svg',
+                'image' => '/images/items/gpu_rtx3060ti.webp',
             ],
             [
                 'title' => 'RTX 3080 10GB',
@@ -681,7 +645,7 @@ class AppFixtures extends Fixture
                 'price' => '41000.00',
                 'tier' => ItemTier::HIGH,
                 'prompt' => 'Менялись термопрокладки на памяти, после этого хотспот упал. Нужен хороший БП от 750 Вт.',
-                'image' => '/images/items/gpu_rtx3080.svg',
+                'image' => '/images/items/gpu_rtx3080.webp',
             ],
             [
                 'title' => 'RTX 4060 8GB',
@@ -690,7 +654,7 @@ class AppFixtures extends Fixture
                 'price' => '28500.00',
                 'tier' => ItemTier::HIGH,
                 'prompt' => 'Покупалась полгода назад, почти не нагружалась. Полный комплект с коробкой.',
-                'image' => '/images/items/gpu_rtx4060.svg',
+                'image' => '/images/items/gpu_rtx4060.webp',
             ],
             [
                 'title' => 'RTX 4060 Ti 16GB',
@@ -699,7 +663,7 @@ class AppFixtures extends Fixture
                 'price' => '43000.00',
                 'tier' => ItemTier::HIGH,
                 'prompt' => 'Слегка погнута планка крепления у корпуса, на работу не влияет. Отличная энергоэффективность.',
-                'image' => '/images/items/gpu_rtx4060ti.svg',
+                'image' => '/images/items/gpu_rtx4060ti.webp',
             ],
             [
                 'title' => 'Смартфон iPhone 13 128GB',
@@ -708,7 +672,7 @@ class AppFixtures extends Fixture
                 'price' => '36000.00',
                 'tier' => ItemTier::HIGH,
                 'prompt' => 'Состояние аккумулятора 81% — скоро потребует замены. Есть пара микроцарапин на грани, экран всегда был под стеклом. Face ID и True Tone работают.',
-                'image' => '/images/items/iphone.svg',
+                'image' => '/images/items/iphone.webp',
             ],
             [
                 'title' => 'Видеокарта RTX 3070 8GB',
@@ -717,7 +681,7 @@ class AppFixtures extends Fixture
                 'price' => '31000.00',
                 'tier' => ItemTier::HIGH,
                 'prompt' => 'Полгода работала в домашнем ПК, но раньше, вероятно, майнила — продавец об этом умалчивает. Термопасту не меняли, в бублике доходит до 78 градусов.',
-                'image' => '/images/items/gpu.svg',
+                'image' => '/images/items/gpu.webp',
             ],
             [
                 'title' => 'PlayStation 5 (с дисководом)',
@@ -726,7 +690,7 @@ class AppFixtures extends Fixture
                 'price' => '42000.00',
                 'tier' => ItemTier::HIGH,
                 'prompt' => 'Геймпад имеет лёгкий люфт курка R2. Сама консоль тихая, не шумит, не забанена.',
-                'image' => '/images/items/ps5.svg',
+                'image' => '/images/items/ps5.webp',
             ],
             [
                 'title' => 'Фотоаппарат Sony A6000 + kit 16-50',
@@ -735,7 +699,7 @@ class AppFixtures extends Fixture
                 'price' => '29000.00',
                 'tier' => ItemTier::HIGH,
                 'prompt' => 'Пробег затвора около 28 тысяч кадров. На матрице есть пара пылинок (нужна груша). Две батарейки и сумка в комплекте.',
-                'image' => '/images/items/camera.svg',
+                'image' => '/images/items/camera.webp',
             ],
             [
                 'title' => 'Электросамокат Ninebot Max G30',
@@ -744,7 +708,7 @@ class AppFixtures extends Fixture
                 'price' => '33000.00',
                 'tier' => ItemTier::HIGH,
                 'prompt' => 'Заднее крыло держится на одном болте и дребезжит, на деке потёртости. Батарея живая, контроллер не прошивался.',
-                'image' => '/images/items/scooter.svg',
+                'image' => '/images/items/ scooter.webp',
             ],
             [
                 'title' => 'Xbox series s (б/у)',
@@ -753,7 +717,7 @@ class AppFixtures extends Fixture
                 'price' => '28000.00',
                 'tier' => ItemTier::HIGH,
                 'prompt' => 'Сама консоль не вскрывалась и не шумит (вранье), но на втором геймпаде слегка дрифтит правый стик (правда).',
-                'image' => '/images/items/console.svg',
+                'image' => '/images/items/console.webp',
             ],
             [
                 'title' => 'Плёночный фотоаппарат 80-х',
@@ -762,10 +726,46 @@ class AppFixtures extends Fixture
                 'price' => '19500.00',
                 'tier' => ItemTier::HIGH,
                 'prompt' => 'Оптика чистая без грибка, затвор отрабатывает все выдержки чётко. Кожаный чехол оригинал, идеальный экземпляр для коллекционера.',
-                'image' => '/images/items/film_camera.svg',
+                'image' => '/images/items/film_camera.webp',
             ],
 
             // LUXURY 
+            [
+                'title' => 'TeamGroup T-Create Expert DDR5 32GB (2x16) 6000MHz',
+                'description' => 'Строгая память без подсветки с низкими таймингами CL30.',
+                'condition' => 'Как новый',
+                'price' => '64000.00',
+                'tier' => ItemTier::LUXURY,
+                'prompt' => 'Отлично встаёт под крупные воздушные кулеры.',
+                'image' => '/images/items/ram_ddr5_32_tcreate.webp',
+            ],
+            [
+                'title' => 'Kingston Fury Beast DDR5 32GB (2x16) 6000MHz',
+                'description' => 'Оптимальный комплект DDR5 под платформы AM5 и LGA1700.',
+                'condition' => 'Как новый',
+                'price' => '68000.00',
+                'tier' => ItemTier::LUXURY,
+                'prompt' => 'Поддерживает EXPO и XMP, коробка и чек в комплекте.',
+                'image' => '/images/items/ram_ddr5_32_fury.webp',
+            ],
+            [
+                'title' => 'G.Skill Trident Z5 RGB DDR5 32GB (2x16) 6400MHz',
+                'description' => 'Быстрая DDR5 с металлическими радиаторами и подсветкой.',
+                'condition' => 'Б/у',
+                'price' => '70000.00',
+                'tier' => ItemTier::LUXURY,
+                'prompt' => 'На старых платах 6400 МГц может потребовать ручной подстройки напряжения контроллера.',
+                'image' => '/images/items/ram_ddr5_32_trident.webp',
+            ],
+            [
+                'title' => 'Corsair Vengeance DDR5 64GB (2x32) 5600MHz',
+                'description' => 'Большой объём для видеомонтажа, 3D и виртуализации.',
+                'condition' => 'Б/у',
+                'price' => '150000.00',
+                'tier' => ItemTier::LUXURY,
+                'prompt' => 'Снята с рабочей станции, без дефектов.',
+                'image' => '/images/items/ram_ddr5_64_vengeance.webp',
+            ],
             [
                 'title' => 'Core i9-14900K',
                 'description' => '24 ядра для монтажа, компиляции и максимального FPS.',
@@ -773,7 +773,7 @@ class AppFixtures extends Fixture
                 'price' => '45000.00',
                 'tier' => ItemTier::LUXURY,
                 'prompt' => 'Первый владелец пролил масло на чип',
-                'image' => '/images/items/cpu_i9_14900k.svg',
+                'image' => '/images/items/cpu_i9_14900k.webp',
             ],
             [
                 'title' => 'Core i9-14900K',
@@ -782,7 +782,7 @@ class AppFixtures extends Fixture
                 'price' => '48000.00',
                 'tier' => ItemTier::LUXURY,
                 'prompt' => 'Требует мощную СЖО 360 мм и андервольт, иначе уходит в троттлинг.',
-                'image' => '/images/items/cpu_i9_14900k.svg',
+                'image' => '/images/items/cpu_i9_14900k.webp',
             ],
             [
                 'title' => 'Ryzen 7 7800X3D',
@@ -791,7 +791,7 @@ class AppFixtures extends Fixture
                 'price' => '39500.00',
                 'tier' => ItemTier::LUXURY,
                 'prompt' => 'На текстолите есть микроскопический след от рамки сокета, работает без сбоев.',
-                'image' => '/images/items/cpu_r7_7800x3d.svg',
+                'image' => '/images/items/cpu_r7_7800x3d.webp',
             ],
             [
                 'title' => 'RX 7800 XT 16GB',
@@ -800,7 +800,7 @@ class AppFixtures extends Fixture
                 'price' => '49500.00',
                 'tier' => ItemTier::LUXURY,
                 'prompt' => 'Использовалась пару месяцев в продуваемом корпусе, чек и коробка в наличии.',
-                'image' => '/images/items/gpu_rx7800xt.svg',
+                'image' => '/images/items/gpu_rx7800xt.webp',
             ],
             [
                 'title' => 'RTX 4070 Super 12GB',
@@ -809,7 +809,7 @@ class AppFixtures extends Fixture
                 'price' => '59000.00',
                 'tier' => ItemTier::LUXURY,
                 'prompt' => 'Без артефактов и посторонних звуков, гарантийный талон магазина на руках.',
-                'image' => '/images/items/gpu_rtx4070s.svg',
+                'image' => '/images/items/gpu_rtx4070s.webp',
             ],
             [
                 'title' => 'RTX 4080 Super 16GB',
@@ -818,7 +818,7 @@ class AppFixtures extends Fixture
                 'price' => '98000.00',
                 'tier' => ItemTier::LUXURY,
                 'prompt' => 'Переходник 12VHPWR в комплекте, но слегка оплавлен пластик на защёлке — лучше заменить.',
-                'image' => '/images/items/gpu_rtx4080s.svg',
+                'image' => '/images/items/gpu_rtx4080s.webp',
             ],
             [
                 'title' => 'RTX 4090 24GB',
@@ -827,7 +827,7 @@ class AppFixtures extends Fixture
                 'price' => '175000.00',
                 'tier' => ItemTier::LUXURY,
                 'prompt' => 'Огромный кирпич, влезет не в каждый корпус. В комплекте антипровисающая стойка.',
-                'image' => '/images/items/gpu_rtx4090.svg',
+                'image' => '/images/items/gpu_rtx4090.webp',
             ],
             [
                 'title' => 'Ноутбук MacBook Pro 14 M1 Pro',
@@ -836,7 +836,7 @@ class AppFixtures extends Fixture
                 'price' => '98000.00',
                 'tier' => ItemTier::LUXURY,
                 'prompt' => 'Циклов зарядки всего 92, ёмкость 94%. Английская раскладка (без гравировки кириллицы) — можно давить на это в торге. Экран в идеале.',
-                'image' => '/images/items/macbook.svg',
+                'image' => '/images/items/macbook.webp',
             ],
             [
                 'title' => 'Швейцарские часы Tissot PRX Powermatic 80',
@@ -845,7 +845,7 @@ class AppFixtures extends Fixture
                 'price' => '58000.00',
                 'tier' => ItemTier::LUXURY,
                 'prompt' => 'Потёртости на застёжке браслета («деск-дайвинг»), сапфировое стекло идеальное. Потерян гарантийный талон, есть только коробка.',
-                'image' => '/images/items/watch.svg',
+                'image' => '/images/items/watch.webp',
             ],
             [
                 'title' => 'Гитара Fender Player Stratocaster (Мексика)',
@@ -854,7 +854,7 @@ class AppFixtures extends Fixture
                 'price' => '69000.00',
                 'tier' => ItemTier::LUXURY,
                 'prompt' => 'На задней деке скол лака размером с ноготь, лады имеют лёгкий износ на 2–3 позиции. Звучит шикарно, анкер работает.',
-                'image' => '/images/items/guitar.svg',
+                'image' => '/images/items/guitar.webp',
             ],
             [
                 'title' => 'Кофемашина Jura E8 (автомат)',
@@ -863,7 +863,7 @@ class AppFixtures extends Fixture
                 'price' => '75000.00',
                 'tier' => ItemTier::LUXURY,
                 'prompt' => 'Пробег 4 200 чашек — не маленький, скоро потребуется обслуживание заварочного блока. Внешне ухоженная, полный комплект.',
-                'image' => '/images/items/jura.svg',
+                'image' => '/images/items/jura.webp',
             ],
             [
                 'title' => 'Игровой ПК (RTX 4070 / Ryzen 7 7800X3D)',
@@ -872,7 +872,7 @@ class AppFixtures extends Fixture
                 'price' => '115000.00',
                 'tier' => ItemTier::LUXURY,
                 'prompt' => 'Блок питания установлен немного шумный (неизвестный бренд с запасом 750W). Все остальные комплектующие топовые, коробки сохранены.',
-                'image' => '/images/items/pc.svg',
+                'image' => '/images/items/pc.webp',
             ],
             [
                 'title' => 'Швейцарские наручные часы (кварц)',
@@ -881,7 +881,7 @@ class AppFixtures extends Fixture
                 'price' => '95000.00',
                 'tier' => ItemTier::LUXURY,
                 'prompt' => 'Оригинальная коробка в наличии, но утерян бумажный сертификат подлинности — это хороший аргумент для торга.',
-                'image' => '/images/items/luxury_watch.svg',
+                'image' => '/images/items/luxury_watch.webp',
             ],
             [
                 'title' => 'Электросамокат Pro Max',
@@ -890,7 +890,7 @@ class AppFixtures extends Fixture
                 'price' => '68000.00',
                 'tier' => ItemTier::LUXURY,
                 'prompt' => 'Пробег всего 120 км, батарея как с завода. Продаётся срочно из-за переезда в другой город.',
-                'image' => '/images/items/scooter_pro.svg',
+                'image' => '/images/items/scooter_pro.webp',
             ],
         ];
 
