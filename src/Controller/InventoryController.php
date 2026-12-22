@@ -224,6 +224,9 @@ final class InventoryController extends AbstractController
             $user->addRevenue($finalPrice);
             $user->updateBestDealProfit($profit);
 
+            // Опыт за успешную продажу
+            $user->addXp(10);
+
             $em->flush();
         });
 

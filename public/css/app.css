@@ -1164,3 +1164,84 @@ a { color: inherit; text-decoration: none; }
     font-weight: 600;
     color: var(--muted);
 }
+
+.progression-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(260px, 1fr);
+    gap: 20px;
+    align-items: start;
+}
+
+.xp-info-card {
+    background: var(--surface, #ffffff);
+    color: var(--text, #111827);
+    border: 1px solid var(--border, #e5e7eb);
+    border-radius: 16px;
+    padding: 20px;
+    box-shadow: var(--shadow, 0 4px 16px rgba(15, 23, 42, 0.05));
+}
+
+.xp-sources-list {
+    list-style: none;
+    margin: 0 0 16px;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.xp-source-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 11px 14px;
+    border-radius: 10px;
+    background: #f8fafc;
+    border: 1px solid #eef2f6;
+    color: #111827;
+    font-size: 14px;
+}
+
+.xp-gain {
+    color: #15803d;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.xp-formula-box {
+    padding: 14px;
+    border-radius: 12px;
+    background: #f8fafc;
+    border: 1px dashed #cbd5e1;
+}
+
+.xp-formula-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: #475569;
+    margin-bottom: 8px;
+}
+
+.xp-formula-code {
+    display: block;
+    font-size: 13px;
+    color: #0f172a;
+    padding: 9px 12px;
+    border-radius: 8px;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    margin-bottom: 8px;
+}
+
+.xp-formula-note {
+    margin: 0;
+    font-size: 13px;
+    color: #64748b;
+    line-height: 1.45;
+}
+
+@media (max-width: 900px) {
+    .progression-grid {
+        grid-template-columns: 1fr;
+    }
+}
