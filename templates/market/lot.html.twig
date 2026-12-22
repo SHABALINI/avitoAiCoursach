@@ -9,7 +9,9 @@
 
 <div class="deal-layout">
     <aside class="deal-info">
-        <img src="{{ item.imageUrl }}" alt="{{ item.title }}" onerror="this.src='/images/items/default.svg'">
+        <div class="deal-img-wrap">
+            <img src="{{ item.imageUrl }}" alt="{{ item.title }}" onerror="this.src='/images/items/default.svg'">
+        </div>
         <span class="badge {{ item.tier.badgeClass }}">{{ item.tier.label }}</span>
         <h1 style="font-size: 20px; margin: 10px 0 6px;">{{ item.title }}</h1>
         <p style="font-size: 14px; color: var(--muted); margin: 0 0 12px;">{{ item.description }}</p>
